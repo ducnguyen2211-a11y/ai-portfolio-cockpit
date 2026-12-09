@@ -220,6 +220,33 @@ def load_embedded() -> list[dict]:
     return [{**r, **assess_embedded(r)} for r in rows]
 
 
+
+# --- CSM case: the same account seen from the vendor side ----------------------
+HEALTH_WEIGHTS = {"adoption": 0.30, "measured_value": 0.25, "stakeholders": 0.20, "governance_fit": 0.15,
+                  "sentiment": 0.10}
+
+
+def health_score(signals: dict) -> int:
+    """Account health 0..100 from signals in 0..1. Below 50 at risk, 70 and above healthy."""
+    return round(100 * sum(w * signals[k] for k, w in HEALTH_WEIGHTS.items()))
+
+
+def csm_account(tool: str = "CRM Suite") -> dict:
+    """Fictiva as a customer of one vendor: AI revenue, what is at risk, health today."""
+    feats = [e for e in load_embedded() if e["tool"] == tool]
+    arr = 12 * sum(e["monthly_cost_eur"] for e in feats)
+    at_risk = 12 * sum(e["monthly_cost_eur"] for e in feats if e["decision"] in ("Replace", "Disable"))
+    licensed = [e for e in feats if e["licensed_users"]]
+    today = {
+        "adoption": sum(e["active_users"] for e in licensed) / sum(e["licensed_users"] for e in licensed),
+        "measured_value": 0.0,                      # no feature has a measured business metric yet
+        "stakeholders": 2 / 5,                      # Sales Ops and Customer Service; not AI team, procurement, works council
+        "governance_fit": sum(e["decision"] not in ("Replace", "Disable") for e in feats) / len(feats),
+        "sentiment": 0.6,                           # assumption
+    }
+    return {"features": feats, "arr": arr, "at_risk": at_risk, "signals": today, "health": health_score(today)}
+
+
 if __name__ == "__main__":  # self-check
     p = {r["id"]: r for r in assess_portfolio()}
     assert len(p) == 63
@@ -248,4 +275,8 @@ if __name__ == "__main__":  # self-check
     assert e["E19"]["decision"] == e["E20"]["decision"] == "Pilot"
     assert e["E01"]["decision"] == e["E08"]["decision"] == e["E12"]["decision"] == "Activate"
     print(Counter(r["decision"] for r in e.values()).most_common(), sum(r["cost_freed"] for r in e.values()))
+    a = csm_account()
+    assert a["arr"] == 146_400 and a["at_risk"] == 60_000 and a["health"] < 50
+    assert health_score(dict.fromkeys(HEALTH_WEIGHTS, 1.0)) == 100
+    print(f"CSM account: ARR {a['arr']:,} | at risk {a['at_risk']:,} | health {a['health']}")
     print("OK")

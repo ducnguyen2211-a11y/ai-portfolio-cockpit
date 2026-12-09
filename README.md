@@ -4,7 +4,7 @@
 
 A case study on AI portfolio governance in a large, decentralized group, with a clickable demo.
 
-**[Open the live demo →](https://YOUR-APP.streamlit.app)** · [Operating model](docs/operating-model.md)
+**[Open the live demo →](https://YOUR-APP.streamlit.app)** · [Operating model](docs/operating-model.md) · [CSM case](docs/csm-case.md)
 
 ![AI Portfolio Cockpit, portfolio view](docs/img/portfolio.png)
 
@@ -109,6 +109,13 @@ invented costs and usage numbers are not attributed to real vendors.
 | Policies for AI risks from third-party software and data, with contingency processes for high-risk third-party AI | NIST AI RMF, GOVERN 6 · ISO/IEC 42001, B.10.3 Suppliers |
 
 Most figures above are forecasts or vendor-run surveys. They show the direction, not a precise count.
+
+### The other side of the table
+
+What does this look like for the vendor? The [CSM case](docs/csm-case.md) takes Fictiva's CRM suite account: €146,400
+annual AI revenue, €60,000 of it marked "Replace" by Fictiva's cockpit, renewal in six months. It shows how a Customer
+Success Manager secures the renewal by fitting the customer's AI governance instead of fighting it, including an account
+health score computed from the same data.
 
 ## How the recommendation works
 
@@ -245,6 +252,7 @@ cockpit.py              Assessment logic: rule ladders for initiatives and embed
 data/initiatives.csv    63 fictional initiatives across 6 divisions
 data/embedded_ai.csv    20 fictional AI features inside licensed tools
 docs/operating-model.md How to run this in a real company
+docs/csm-case.md        The same account from the vendor's side
 .streamlit/config.toml  Theme
 ```
 
