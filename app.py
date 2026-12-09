@@ -8,7 +8,7 @@ import streamlit as st
 
 from cockpit import (AI_ACT, COST_FREED, NEEDS_AI, SCENARIOS, SHARED_COMPONENT, assess, assess_portfolio,
                      DEFAULT_TOOL, EMBEDDED_DECISIONS, GROUP_PLATFORM, ask_register, find_leads, freed as freed_by,
-                     load, load_embedded, roadmap, ACTIONS, assess_request, infer_facts, load_requests)
+                     load, load_embedded, roadmap, ACTIONS, cost_per_user, is_stale, assess_request, infer_facts, load_requests)
 
 BUCKET = {
     "Scale (shared component)": "Build", "Go": "Build", "Strategic bet": "Build",
@@ -74,6 +74,9 @@ def portfolio() -> pd.DataFrame:
     df = pd.DataFrame(assess_portfolio())
     df["bucket"] = df["decision"].map(BUCKET)
     df["label"] = df["decision"].map(LABEL)
+    # ponytail: text so the grey Styler shows "–" for unused tools; sorts as text, fine for 63 rows
+    df["cost_per_user"] = [f"€{c:,.2f}" if (c := cost_per_user(i)) is not None else "–" for i in df.to_dict("records")]
+    df["stale"] = [is_stale(i) for i in df.to_dict("records")]
     return df
 
 
@@ -140,9 +143,11 @@ with tab_overview:
     if q:
         view = view[view[["name", "description", "capability", "brand"]].apply(
             lambda c: c.str.contains(q, case=False)).any(axis=1)]
+    cols = ["name", "label", "reason", "division", "status", "adoption", "monthly_cost_eur", "cost_per_user",
+            "value_eur_month", "value_measured", "last_confirmed", "data_readiness", "ai_act", "brand", "vendor"]
+    grey = lambda row: ["color: #a1a1a6"] * len(row) if view.stale[row.name] else [""] * len(row)
     st.dataframe(
-        view.assign(adoption=view.adoption * 100)[["name", "label", "reason", "division", "status", "adoption", "monthly_cost_eur", "value_eur_month",
-              "value_measured", "data_readiness", "ai_act", "brand", "vendor"]],
+        view.assign(adoption=view.adoption * 100)[cols].style.apply(grey, axis=1),
         hide_index=True, use_container_width=True, height=420,
         column_config={**MONEY,
                        "name": st.column_config.TextColumn("Project", width="medium"),
@@ -151,8 +156,13 @@ with tab_overview:
                        "data_readiness": st.column_config.NumberColumn("Data (1–5)"),
                        "adoption": st.column_config.ProgressColumn("Used by", min_value=0, max_value=100, format="%.0f %%"),
                        "ai_act": "EU AI Act risk", "value_measured": "Value measured",
+                       "cost_per_user": st.column_config.TextColumn("€ per active user",
+                                                                    help="Monthly cost divided by active users"),
+                       "last_confirmed": st.column_config.DateColumn("Last confirmed",
+                                                                     help="Grey: not confirmed by its owner for over 90 days"),
                        "reason": st.column_config.TextColumn("Why", width="large")})
-    st.caption(f"{len(view)} of {len(reg)} projects")
+    st.caption(f"{len(view)} of {len(reg)} projects. {int(view.stale.sum())} in grey: not confirmed by their owner "
+               "for over 90 days, so their numbers are not reliable.")
 
 # --- Duplicates ----------------------------------------------------------------
 with tab_dupes:

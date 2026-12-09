@@ -325,6 +325,8 @@ The demo is the visible part. The work is organizational. The short version:
   by project, so token use, cost per month and cost per active user are measured, not asked for. Active users come
   from logs. Value is measured against the baseline agreed before the pilot, or against a team that does not use the
   tool yet, and re-estimated in every quarterly review. An estimate that was never measured expires.
+  The demo register shows both: entries not confirmed for 90 days are greyed out, and every entry shows its cost
+  per active user, which often tells more than the monthly bill.
 
 ### Where this sits next to other disciplines
 

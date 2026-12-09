@@ -1,64 +1,64 @@
-id,name,division,brand,capability,task_profile,risk_domain,status,vendor,monthly_cost_eur,value_eur_month,value_measured,target_users,active_users,data_readiness,description
-F01,Nordlane Shop Assistant,Fashion Retail,Nordlane,customer_chatbot,language,customer_facing,Live,Vendor A,6500,14000,yes,8000,5200,3,"Answers order, delivery and return questions in the Nordlane web shop"
-F02,Velour Style Bot,Fashion Retail,Velour & Co,customer_chatbot,language,customer_facing,Pilot,Vendor B,4200,6000,no,3000,900,2,"Styling advice and FAQ chatbot for Velour & Co customers"
-F03,Product Description Generator,Fashion Retail,Fictiva Fashion,content_generation,language,internal_low,Pilot,Vendor A,3800,42000,yes,60,48,4,"Generates product texts in each brand's voice for 50,000 articles per season"
-F04,Denimo Product Text AI,Fashion Retail,Denimo,content_generation,language,internal_low,Idea,Vendor C,0,8000,no,10,0,4,"Separate product text generator planned by the Denimo e-commerce team"
-F05,Returns Reason Analyzer,Fashion Retail,Fictiva Fashion,feedback_analysis,language,internal_low,Live,Vendor A,1200,18000,yes,25,21,4,"Classifies free-text return reasons to detect sizing and quality issues early"
-F06,AI Trend Mood Boards,Fashion Retail,Maison Ficta,image_generation,language,internal_low,Pilot,Vendor D,2500,1500,no,120,14,3,"AI-generated mood boards for the design team"
-F07,Store Sales Summary Dashboard,Fashion Retail,Fictiva Fashion,dashboard_summary,reporting,internal_low,Live,Vendor B,3100,500,no,400,35,5,"LLM writes a daily text summary of store sales figures"
-F08,Kidsy Demand Forecasting,Fashion Retail,Kidsy,forecasting,prediction,internal_low,Pilot,In-house,5200,35000,yes,15,12,3,"Predicts demand per article and store to reduce overstock"
-F09,Size Recommendation,Fashion Retail,Stride Sport,recommendation,prediction,customer_facing,Live,Vendor E,7000,52000,yes,20000,11000,4,"Recommends the right size based on purchase and return history"
-F10,Visual Search,Fashion Retail,Urban Fict,visual_search,prediction,customer_facing,Idea,,0,6000,no,15000,0,2,"Customers upload a photo and find similar products"
-F11,Store Staff Knowledge Bot,Fashion Retail,Lumo Basics,knowledge_search,language,internal_low,Pilot,Vendor C,1800,7000,no,3000,900,2,"Answers store staff questions about processes and policies"
-F12,Customer Review Summaries,Fashion Retail,Nordlane,content_generation,language,customer_facing,Live,Vendor A,900,4000,no,30000,21000,4,"Summarizes customer reviews on product pages"
-F13,Markdown Pricing Optimizer,Fashion Retail,Fictiva Fashion,pricing,prediction,internal_low,Idea,In-house,0,60000,no,8,0,3,"Optimizes end-of-season price reductions per article"
-F15,Supplier Email Triage,Fashion Retail,Fictiva Fashion,email_triage,rules_mostly,internal_low,Pilot,Vendor B,1400,9000,yes,30,26,4,"Routes supplier emails to the right buying team"
-F16,Fashion Meeting Notes Bot,Fashion Retail,Fictiva Fashion,meeting_assistant,commodity,internal_low,Live,Vendor F,2200,3000,no,500,180,4,"Self-built tool that transcribes and summarizes meetings"
-C01,Purea Consumer Care Bot,Consumer Goods,Purea Cosmetics,customer_chatbot,language,customer_facing,Live,Vendor C,5800,11000,no,6000,3900,3,"Answers product and ingredient questions from consumers"
-C02,AI Trend Radar,Consumer Goods,Glowna,dashboard_summary,language,internal_low,Live,Vendor D,8000,2000,no,150,12,3,"Dashboard where AI summarizes social media trends for marketing"
-C03,Ingredient Regulation Checker,Consumer Goods,Purea Cosmetics,regulatory_check,language,internal_low,Pilot,Vendor A,2600,21000,yes,40,31,3,"Checks product formulas against changing cosmetics regulations"
-C04,Marketing Copy Generator,Consumer Goods,Freshly,content_generation,language,internal_low,Live,Vendor F,1900,6000,no,80,55,4,"Generates campaign and packaging copy"
-C05,Glowna Sales Forecast,Consumer Goods,Glowna,forecasting,prediction,internal_low,Live,In-house,3400,28000,yes,20,17,4,"Forecasts retailer orders for production planning"
-C06,CG Invoice Capture,Consumer Goods,Clearhome,document_extraction,rules_mostly,internal_low,Pilot,Vendor E,2900,12000,yes,35,30,4,"Reads supplier invoices and pre-fills accounting entries"
-C07,Social Listening Sentiment,Consumer Goods,Freshly,feedback_analysis,language,internal_low,Live,Vendor D,2100,3500,no,60,9,3,"Sentiment scores for brand mentions on social media"
-C08,Clearhome Product Chatbot,Consumer Goods,Clearhome,customer_chatbot,language,customer_facing,Pilot,Vendor B,2400,2500,no,1500,300,2,"Answers questions about cleaning products and safety data"
-C10,Retail Media Report Summaries,Consumer Goods,Fictiva Consumer,dashboard_summary,reporting,internal_low,Live,Vendor C,1600,800,no,70,18,5,"LLM comments on retail media campaign reports"
-C11,CG Meeting Assistant,Consumer Goods,Fictiva Consumer,meeting_assistant,commodity,internal_low,Pilot,Vendor G,1100,1500,no,200,60,4,"Second self-built meeting transcription tool"
-L01,Delivery Note & Customs Doc AI,Logistics,Fictiva Customs,document_extraction,rules_mostly,internal_low,Pilot,Vendor A,4800,95000,yes,120,104,4,"Extracts data from 50,000 delivery notes and customs papers per month"
-L02,Route ETA Prediction,Logistics,Fictiva Freight,forecasting,prediction,internal_low,Live,In-house,6200,48000,yes,300,260,5,"Predicts arrival times per shipment from traffic and historic data"
-L03,Driver Assistant Chatbot,Logistics,Fictiva Freight,knowledge_search,language,internal_low,Idea,Vendor C,0,5000,no,2500,0,2,"Answers driver questions about routes, rules and vehicles"
-L04,Warehouse KPI Commentary,Logistics,Fictiva Warehousing,dashboard_summary,reporting,internal_low,Live,Vendor B,1500,300,no,90,11,5,"LLM writes comments on warehouse KPIs"
-L05,Customer Shipment Bot,Logistics,Fictiva Freight,customer_chatbot,language,customer_facing,Pilot,Vendor A,3200,8000,no,4000,1600,3,"Answers B2B customer questions about shipment status"
-L06,Damage Photo Classification,Logistics,Fictiva Warehousing,damage_detection,prediction,internal_low,Pilot,Vendor E,2700,16000,yes,60,44,3,"Detects damaged goods on incoming pallet photos"
-L07,Customs Email Triage,Logistics,Fictiva Customs,email_triage,rules_mostly,internal_low,Live,In-house,600,7000,yes,25,23,4,"Routes customs-related emails to the right clerk"
-L08,Driver Performance Scoring,Logistics,Fictiva Freight,workforce_scoring,prediction,hr_employment,Idea,Vendor G,0,10000,no,1500,0,3,"Scores drivers on behaviour data to inform bonuses and warnings"
-L09,Contract Rate Extraction,Logistics,Fictiva Freight,document_extraction,rules_mostly,internal_low,Idea,Vendor B,0,6000,no,15,0,3,"Extracts freight rates from carrier contracts"
-L10,Logistics Meeting Notes,Logistics,Fictiva Logistics,meeting_assistant,commodity,internal_low,Live,Vendor F,900,1200,no,150,70,4,"Third self-built meeting notes tool"
-P01,LLM Credit Decision Assistant,Financial Services,Fictiva Credit,credit_decision,language,credit,Pilot,Vendor B,3500,30000,no,40,12,3,"LLM rates consumer loan applications and suggests approve or decline"
-P02,Fictiva Pay Help Bot,Financial Services,Fictiva Pay,customer_chatbot,language,customer_facing,Live,Vendor D,4100,9500,yes,7000,4800,4,"Answers payment and instalment questions"
-P03,Loan Document Completeness Check,Financial Services,Fictiva Credit,document_extraction,rules_mostly,internal_low,Pilot,Vendor E,2200,19000,yes,50,41,4,"Checks whether all documents of a loan application are complete"
-P04,Fraud Detection,Financial Services,Fictiva Pay,fraud_detection,prediction,internal_low,Live,In-house,9000,120000,yes,30,28,5,"Classic machine learning model that flags suspicious transactions"
-P05,Collections Call Summaries,Financial Services,Fictiva Credit,call_summary,language,internal_low,Pilot,Vendor A,1700,8000,no,80,52,3,"Summarizes collection calls and suggests next steps"
-P06,Complaint Classification,Financial Services,Fictiva Pay,email_triage,rules_mostly,internal_low,Live,Vendor C,1300,11000,yes,20,18,4,"Classifies incoming complaints by topic and urgency"
-P07,Regulatory Report Commentary,Financial Services,Fictiva Finance,dashboard_summary,reporting,internal_low,Pilot,Vendor B,1200,600,no,10,4,5,"LLM drafts comments for regulatory reports"
-P08,Internal Policy Q&A,Financial Services,Fictiva Finance,knowledge_search,language,internal_low,Pilot,Vendor A,1500,9000,no,600,240,3,"Answers employee questions about compliance policies"
-P09,FS Code Assistant,Financial Services,Fictiva Finance,code_assistant,commodity,internal_low,Live,Vendor F,2400,14000,no,80,66,5,"AI coding assistant licenses for the FS dev teams"
-M01,Article Summary Generator,Media,Weekly Ficta,content_generation,language,customer_facing,Live,Vendor A,2300,7000,no,40,33,4,"Generates short summaries shown above online articles"
-M02,Headline A/B Generator,Media,Sportsline Online,content_generation,language,internal_low,Pilot,Vendor C,800,4500,yes,25,19,4,"Suggests headline variants for A/B tests"
-M03,Newsletter Personalization,Media,Trendline Magazine,recommendation,prediction,customer_facing,Live,In-house,3600,26000,yes,120000,85000,4,"Personalizes article selection per newsletter subscriber"
-M04,Executive KPI Commentary,Media,Fictiva Media,dashboard_summary,reporting,internal_low,Pilot,Vendor B,2000,400,no,12,5,5,"LLM comments on the board KPI dashboard every morning"
-M05,Reader Comment Moderation,Media,Weekly Ficta,content_moderation,rules_mostly,customer_facing,Live,Vendor D,1900,15000,yes,15,14,4,"Pre-filters reader comments for insults and spam"
-M06,Archive Search,Media,Fictiva Media,knowledge_search,language,internal_low,Idea,Vendor C,0,6000,no,200,0,2,"Lets editors search 40 years of archive articles in natural language"
-M07,AI-Generated Travel Articles,Media,Homely Living,content_generation,language,customer_facing,Pilot,Vendor G,1200,2000,no,10,3,3,"Fully AI-written travel articles to increase SEO traffic"
-M08,Homely Living Reader Chatbot,Media,Homely Living,customer_chatbot,language,customer_facing,Idea,Vendor B,0,1500,no,1000,0,2,"Chatbot that answers reader questions about recipes and DIY"
-M09,Podcast Transcription,Media,Sportsline Online,transcription,commodity,internal_low,Live,Vendor F,700,3000,no,20,16,5,"Self-built transcription pipeline for podcasts"
-G01,CV Screening AI,Corporate,Group HR,cv_screening,language,hr_employment,Pilot,Vendor E,2800,9000,no,60,22,3,"Ranks incoming applications and suggests a shortlist"
-G02,Group Invoice Capture,Corporate,Group Finance,document_extraction,rules_mostly,internal_low,Live,Vendor A,3900,38000,yes,90,81,4,"Reads incoming invoices for the shared service center"
-G03,Contract Clause Review,Corporate,Group Legal,contract_review,language,internal_low,Pilot,Vendor C,2500,22000,yes,35,28,3,"Flags risky clauses against the legal playbook; lawyers decide"
-G04,IT Helpdesk Bot,Corporate,Group IT,helpdesk_bot,rules_mostly,internal_low,Live,Vendor B,2100,16000,yes,12000,6500,4,"Solves password resets and standard IT requests"
-G05,Enterprise Knowledge Search,Corporate,Group IT,knowledge_search,language,internal_low,Pilot,Vendor A,4200,30000,no,40000,9800,2,"Natural-language search across wiki, intranet and shared drives"
-G06,Group AI Assistant,Corporate,Group IT,general_assistant,commodity,internal_low,Pilot,Vendor F,0,60000,no,4000,2600,5,"Rollout of Office Copilot (E01) as the safe group assistant. Phase 1: 4,000 seats. Licence cost is booked under E01."
-G07,Board Report Commentary,Corporate,Group Finance,dashboard_summary,reporting,internal_low,Idea,Vendor D,0,500,no,15,0,5,"LLM-written commentary for the monthly board report"
-G08,HR Policy Chatbot,Corporate,Group HR,knowledge_search,language,internal_low,Live,Vendor D,1400,5000,no,40000,2600,3,"Answers employee questions about HR policies"
-G09,Expense Receipt Scanner,Corporate,Group Finance,document_extraction,rules_mostly,internal_low,Pilot,Vendor E,1600,9000,yes,40000,9000,4,"Reads travel expense receipts"
-G10,Meeting Emotion Analytics,Corporate,Group HR,emotion_recognition,prediction,emotion_workplace,Idea,Vendor G,0,4000,no,5000,0,3,"Analyzes employees' emotions in video calls to measure engagement"
+id,name,division,brand,capability,task_profile,risk_domain,status,vendor,monthly_cost_eur,value_eur_month,value_measured,target_users,active_users,data_readiness,last_confirmed,description
+F01,Nordlane Shop Assistant,Fashion Retail,Nordlane,customer_chatbot,language,customer_facing,Live,Vendor A,6500,14000,yes,8000,5200,3,2026-11-23,"Answers order, delivery and return questions in the Nordlane web shop"
+F02,Velour Style Bot,Fashion Retail,Velour & Co,customer_chatbot,language,customer_facing,Pilot,Vendor B,4200,6000,no,3000,900,2,2026-06-06,Styling advice and FAQ chatbot for Velour & Co customers
+F03,Product Description Generator,Fashion Retail,Fictiva Fashion,content_generation,language,internal_low,Pilot,Vendor A,3800,42000,yes,60,48,4,2026-11-11,"Generates product texts in each brand's voice for 50,000 articles per season"
+F04,Denimo Product Text AI,Fashion Retail,Denimo,content_generation,language,internal_low,Idea,Vendor C,0,8000,no,10,0,4,2026-10-27,Separate product text generator planned by the Denimo e-commerce team
+F05,Returns Reason Analyzer,Fashion Retail,Fictiva Fashion,feedback_analysis,language,internal_low,Live,Vendor A,1200,18000,yes,25,21,4,2026-11-02,Classifies free-text return reasons to detect sizing and quality issues early
+F06,AI Trend Mood Boards,Fashion Retail,Maison Ficta,image_generation,language,internal_low,Pilot,Vendor D,2500,1500,no,120,14,3,2026-05-08,AI-generated mood boards for the design team
+F07,Store Sales Summary Dashboard,Fashion Retail,Fictiva Fashion,dashboard_summary,reporting,internal_low,Live,Vendor B,3100,500,no,400,35,5,2026-10-05,LLM writes a daily text summary of store sales figures
+F08,Kidsy Demand Forecasting,Fashion Retail,Kidsy,forecasting,prediction,internal_low,Pilot,In-house,5200,35000,yes,15,12,3,2026-11-19,Predicts demand per article and store to reduce overstock
+F09,Size Recommendation,Fashion Retail,Stride Sport,recommendation,prediction,customer_facing,Live,Vendor E,7000,52000,yes,20000,11000,4,2026-11-01,Recommends the right size based on purchase and return history
+F10,Visual Search,Fashion Retail,Urban Fict,visual_search,prediction,customer_facing,Idea,,0,6000,no,15000,0,2,2026-05-08,Customers upload a photo and find similar products
+F11,Store Staff Knowledge Bot,Fashion Retail,Lumo Basics,knowledge_search,language,internal_low,Pilot,Vendor C,1800,7000,no,3000,900,2,2026-11-14,Answers store staff questions about processes and policies
+F12,Customer Review Summaries,Fashion Retail,Nordlane,content_generation,language,customer_facing,Live,Vendor A,900,4000,no,30000,21000,4,2026-06-09,Summarizes customer reviews on product pages
+F13,Markdown Pricing Optimizer,Fashion Retail,Fictiva Fashion,pricing,prediction,internal_low,Idea,In-house,0,60000,no,8,0,3,2026-07-23,Optimizes end-of-season price reductions per article
+F15,Supplier Email Triage,Fashion Retail,Fictiva Fashion,email_triage,rules_mostly,internal_low,Pilot,Vendor B,1400,9000,yes,30,26,4,2026-11-11,Routes supplier emails to the right buying team
+F16,Fashion Meeting Notes Bot,Fashion Retail,Fictiva Fashion,meeting_assistant,commodity,internal_low,Live,Vendor F,2200,3000,no,500,180,4,2026-10-08,Self-built tool that transcribes and summarizes meetings
+C01,Purea Consumer Care Bot,Consumer Goods,Purea Cosmetics,customer_chatbot,language,customer_facing,Live,Vendor C,5800,11000,no,6000,3900,3,2026-08-16,Answers product and ingredient questions from consumers
+C02,AI Trend Radar,Consumer Goods,Glowna,dashboard_summary,language,internal_low,Live,Vendor D,8000,2000,no,150,12,3,2026-05-24,Dashboard where AI summarizes social media trends for marketing
+C03,Ingredient Regulation Checker,Consumer Goods,Purea Cosmetics,regulatory_check,language,internal_low,Pilot,Vendor A,2600,21000,yes,40,31,3,2026-11-24,Checks product formulas against changing cosmetics regulations
+C04,Marketing Copy Generator,Consumer Goods,Freshly,content_generation,language,internal_low,Live,Vendor F,1900,6000,no,80,55,4,2026-06-24,Generates campaign and packaging copy
+C05,Glowna Sales Forecast,Consumer Goods,Glowna,forecasting,prediction,internal_low,Live,In-house,3400,28000,yes,20,17,4,2026-10-20,Forecasts retailer orders for production planning
+C06,CG Invoice Capture,Consumer Goods,Clearhome,document_extraction,rules_mostly,internal_low,Pilot,Vendor E,2900,12000,yes,35,30,4,2026-10-26,Reads supplier invoices and pre-fills accounting entries
+C07,Social Listening Sentiment,Consumer Goods,Freshly,feedback_analysis,language,internal_low,Live,Vendor D,2100,3500,no,60,9,3,2026-06-24,Sentiment scores for brand mentions on social media
+C08,Clearhome Product Chatbot,Consumer Goods,Clearhome,customer_chatbot,language,customer_facing,Pilot,Vendor B,2400,2500,no,1500,300,2,2026-05-28,Answers questions about cleaning products and safety data
+C10,Retail Media Report Summaries,Consumer Goods,Fictiva Consumer,dashboard_summary,reporting,internal_low,Live,Vendor C,1600,800,no,70,18,5,2026-05-13,LLM comments on retail media campaign reports
+C11,CG Meeting Assistant,Consumer Goods,Fictiva Consumer,meeting_assistant,commodity,internal_low,Pilot,Vendor G,1100,1500,no,200,60,4,2026-10-08,Second self-built meeting transcription tool
+L01,Delivery Note & Customs Doc AI,Logistics,Fictiva Customs,document_extraction,rules_mostly,internal_low,Pilot,Vendor A,4800,95000,yes,120,104,4,2026-11-09,"Extracts data from 50,000 delivery notes and customs papers per month"
+L02,Route ETA Prediction,Logistics,Fictiva Freight,forecasting,prediction,internal_low,Live,In-house,6200,48000,yes,300,260,5,2026-10-30,Predicts arrival times per shipment from traffic and historic data
+L03,Driver Assistant Chatbot,Logistics,Fictiva Freight,knowledge_search,language,internal_low,Idea,Vendor C,0,5000,no,2500,0,2,2026-11-25,"Answers driver questions about routes, rules and vehicles"
+L04,Warehouse KPI Commentary,Logistics,Fictiva Warehousing,dashboard_summary,reporting,internal_low,Live,Vendor B,1500,300,no,90,11,5,2026-08-04,LLM writes comments on warehouse KPIs
+L05,Customer Shipment Bot,Logistics,Fictiva Freight,customer_chatbot,language,customer_facing,Pilot,Vendor A,3200,8000,no,4000,1600,3,2026-08-06,Answers B2B customer questions about shipment status
+L06,Damage Photo Classification,Logistics,Fictiva Warehousing,damage_detection,prediction,internal_low,Pilot,Vendor E,2700,16000,yes,60,44,3,2026-10-21,Detects damaged goods on incoming pallet photos
+L07,Customs Email Triage,Logistics,Fictiva Customs,email_triage,rules_mostly,internal_low,Live,In-house,600,7000,yes,25,23,4,2026-12-02,Routes customs-related emails to the right clerk
+L08,Driver Performance Scoring,Logistics,Fictiva Freight,workforce_scoring,prediction,hr_employment,Idea,Vendor G,0,10000,no,1500,0,3,2026-10-08,Scores drivers on behaviour data to inform bonuses and warnings
+L09,Contract Rate Extraction,Logistics,Fictiva Freight,document_extraction,rules_mostly,internal_low,Idea,Vendor B,0,6000,no,15,0,3,2026-11-15,Extracts freight rates from carrier contracts
+L10,Logistics Meeting Notes,Logistics,Fictiva Logistics,meeting_assistant,commodity,internal_low,Live,Vendor F,900,1200,no,150,70,4,2026-10-01,Third self-built meeting notes tool
+P01,LLM Credit Decision Assistant,Financial Services,Fictiva Credit,credit_decision,language,credit,Pilot,Vendor B,3500,30000,no,40,12,3,2026-11-09,LLM rates consumer loan applications and suggests approve or decline
+P02,Fictiva Pay Help Bot,Financial Services,Fictiva Pay,customer_chatbot,language,customer_facing,Live,Vendor D,4100,9500,yes,7000,4800,4,2026-11-19,Answers payment and instalment questions
+P03,Loan Document Completeness Check,Financial Services,Fictiva Credit,document_extraction,rules_mostly,internal_low,Pilot,Vendor E,2200,19000,yes,50,41,4,2026-10-04,Checks whether all documents of a loan application are complete
+P04,Fraud Detection,Financial Services,Fictiva Pay,fraud_detection,prediction,internal_low,Live,In-house,9000,120000,yes,30,28,5,2026-11-18,Classic machine learning model that flags suspicious transactions
+P05,Collections Call Summaries,Financial Services,Fictiva Credit,call_summary,language,internal_low,Pilot,Vendor A,1700,8000,no,80,52,3,2026-07-21,Summarizes collection calls and suggests next steps
+P06,Complaint Classification,Financial Services,Fictiva Pay,email_triage,rules_mostly,internal_low,Live,Vendor C,1300,11000,yes,20,18,4,2026-10-09,Classifies incoming complaints by topic and urgency
+P07,Regulatory Report Commentary,Financial Services,Fictiva Finance,dashboard_summary,reporting,internal_low,Pilot,Vendor B,1200,600,no,10,4,5,2026-07-27,LLM drafts comments for regulatory reports
+P08,Internal Policy Q&A,Financial Services,Fictiva Finance,knowledge_search,language,internal_low,Pilot,Vendor A,1500,9000,no,600,240,3,2026-11-05,Answers employee questions about compliance policies
+P09,FS Code Assistant,Financial Services,Fictiva Finance,code_assistant,commodity,internal_low,Live,Vendor F,2400,14000,no,80,66,5,2026-12-05,AI coding assistant licenses for the FS dev teams
+M01,Article Summary Generator,Media,Weekly Ficta,content_generation,language,customer_facing,Live,Vendor A,2300,7000,no,40,33,4,2026-05-06,Generates short summaries shown above online articles
+M02,Headline A/B Generator,Media,Sportsline Online,content_generation,language,internal_low,Pilot,Vendor C,800,4500,yes,25,19,4,2026-11-16,Suggests headline variants for A/B tests
+M03,Newsletter Personalization,Media,Trendline Magazine,recommendation,prediction,customer_facing,Live,In-house,3600,26000,yes,120000,85000,4,2026-10-13,Personalizes article selection per newsletter subscriber
+M04,Executive KPI Commentary,Media,Fictiva Media,dashboard_summary,reporting,internal_low,Pilot,Vendor B,2000,400,no,12,5,5,2026-11-09,LLM comments on the board KPI dashboard every morning
+M05,Reader Comment Moderation,Media,Weekly Ficta,content_moderation,rules_mostly,customer_facing,Live,Vendor D,1900,15000,yes,15,14,4,2026-11-07,Pre-filters reader comments for insults and spam
+M06,Archive Search,Media,Fictiva Media,knowledge_search,language,internal_low,Idea,Vendor C,0,6000,no,200,0,2,2026-05-25,Lets editors search 40 years of archive articles in natural language
+M07,AI-Generated Travel Articles,Media,Homely Living,content_generation,language,customer_facing,Pilot,Vendor G,1200,2000,no,10,3,3,2026-05-15,Fully AI-written travel articles to increase SEO traffic
+M08,Homely Living Reader Chatbot,Media,Homely Living,customer_chatbot,language,customer_facing,Idea,Vendor B,0,1500,no,1000,0,2,2026-08-04,Chatbot that answers reader questions about recipes and DIY
+M09,Podcast Transcription,Media,Sportsline Online,transcription,commodity,internal_low,Live,Vendor F,700,3000,no,20,16,5,2026-11-12,Self-built transcription pipeline for podcasts
+G01,CV Screening AI,Corporate,Group HR,cv_screening,language,hr_employment,Pilot,Vendor E,2800,9000,no,60,22,3,2026-10-19,Ranks incoming applications and suggests a shortlist
+G02,Group Invoice Capture,Corporate,Group Finance,document_extraction,rules_mostly,internal_low,Live,Vendor A,3900,38000,yes,90,81,4,2026-11-18,Reads incoming invoices for the shared service center
+G03,Contract Clause Review,Corporate,Group Legal,contract_review,language,internal_low,Pilot,Vendor C,2500,22000,yes,35,28,3,2026-10-11,Flags risky clauses against the legal playbook; lawyers decide
+G04,IT Helpdesk Bot,Corporate,Group IT,helpdesk_bot,rules_mostly,internal_low,Live,Vendor B,2100,16000,yes,12000,6500,4,2026-11-27,Solves password resets and standard IT requests
+G05,Enterprise Knowledge Search,Corporate,Group IT,knowledge_search,language,internal_low,Pilot,Vendor A,4200,30000,no,40000,9800,2,2026-05-15,"Natural-language search across wiki, intranet and shared drives"
+G06,Group AI Assistant,Corporate,Group IT,general_assistant,commodity,internal_low,Pilot,Vendor F,0,60000,no,4000,2600,5,2026-10-18,"Rollout of Office Copilot (E01) as the safe group assistant. Phase 1: 4,000 seats. Licence cost is booked under E01."
+G07,Board Report Commentary,Corporate,Group Finance,dashboard_summary,reporting,internal_low,Idea,Vendor D,0,500,no,15,0,5,2026-11-01,LLM-written commentary for the monthly board report
+G08,HR Policy Chatbot,Corporate,Group HR,knowledge_search,language,internal_low,Live,Vendor D,1400,5000,no,40000,2600,3,2026-05-14,Answers employee questions about HR policies
+G09,Expense Receipt Scanner,Corporate,Group Finance,document_extraction,rules_mostly,internal_low,Pilot,Vendor E,1600,9000,yes,40000,9000,4,2026-10-21,Reads travel expense receipts
+G10,Meeting Emotion Analytics,Corporate,Group HR,emotion_recognition,prediction,emotion_workplace,Idea,Vendor G,0,4000,no,5000,0,3,2026-08-09,Analyzes employees' emotions in video calls to measure engagement

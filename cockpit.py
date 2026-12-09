@@ -8,6 +8,7 @@ exist" down to "go".
 from __future__ import annotations
 
 import csv
+from datetime import date
 from pathlib import Path
 
 DATA = Path(__file__).parent / "data" / "initiatives.csv"
@@ -159,6 +160,17 @@ def load() -> list[dict]:
         for k in ("monthly_cost_eur", "value_eur_month", "target_users", "active_users", "data_readiness"):
             r[k] = int(r[k] or 0)
     return rows
+
+
+AS_OF = "2026-12-10"   # date of the fictional data; entries not confirmed for a quarter count as stale
+
+
+def is_stale(i: dict) -> bool:
+    return (date.fromisoformat(AS_OF) - date.fromisoformat(i["last_confirmed"])).days > 90
+
+
+def cost_per_user(i: dict) -> float | None:
+    return i["monthly_cost_eur"] / i["active_users"] if i["active_users"] else None
 
 
 def assess_portfolio(items: list[dict] | None = None) -> list[dict]:
@@ -398,6 +410,9 @@ if __name__ == "__main__":  # self-check
     assert {"E02", "F16"} <= set(ids("something that summarizes meetings"))
     assert "C06" in ids("read invoices automatically") and ids("zzz qqq") == []
     assert ask_register("our sales team spends an hour a day sorting customer emails", i_rows, [])[0]["capability"] == "email_triage"
+    stale = {i["id"] for i in load() if is_stale(i)}
+    assert "C02" in stale and "F01" not in stale              # zombie unconfirmed since spring, flagship confirmed
+    assert cost_per_user({"monthly_cost_eur": 6500, "active_users": 5200}) == 1.25
     lead_of = find_leads(load())
     q = {r["id"]: assess_request(r, i_rows, lead_of) for r in load_requests()}
     assert q["R-011"]["decision"] == "Merge" and q["R-012"]["decision"] == "Red line"
