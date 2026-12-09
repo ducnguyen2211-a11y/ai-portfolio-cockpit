@@ -32,6 +32,30 @@ What that looks like from the inside:
 Banning projects from the centre does not work in a group like this: divisions are autonomous and simply go around it.
 The question is how to get transparency and focus **without** becoming the department of no.
 
+## How I approached it
+
+Four steps, from "nobody has the full picture" to one decision per project.
+
+| Step | What happens | When |
+|---|---|---|
+| **1. Find every AI** | Invoices, logins, AI gateway logs, a 5-minute form per project and one interview per division. Rule: nothing gets stopped just for being reported, so people report honestly. | Days 0–90 |
+| **2. Collect six facts per project** | Risk under the EU AI Act. Whether the task needs AI at all. How many of the intended users really use it. Value in € per month, estimated or measured. Data quality from 1 to 5. Whether another team builds the same. | For each of the 63 |
+| **3. Ask the nine questions** | The same nine questions in the same order ([details below](#how-the-recommendation-works)). The first yes decides. Every project gets one decision and one sentence why, so a manager can check and challenge it. | One decision each |
+| **4. Act and check again** | Stop, merge, pilot. Usage is checked after 8 weeks, value after 3–12 months. The list is reviewed every quarter. | Every quarter |
+
+Step 1 is the hard part in a real company. How the census works is in the
+[operating model](docs/operating-model.md#ai-census-where-the-numbers-come-from).
+
+### Three projects, three decisions
+
+Same six facts, same nine questions. All three are in the demo.
+
+| Project | Costs / month | Used by | Value / month | Data | Decision |
+|---|---|---|---|---|---|
+| AI Trend Radar (Consumer Goods) | €8,000 | 8 % of 150 people | €2,000, only estimated | 3 of 5 | **Stop**: hardly anyone uses it and no value is measured |
+| Nordlane Shop Assistant (Fashion Retail) | €6,500 | 65 % of 8,000 people | €14,000, measured | 3 of 5 | **Merge**: another division already runs the same chatbot |
+| Size Recommendation (Fashion Retail) | €7,000 | 55 % of 20,000 people | €52,000, measured | 4 of 5 | **Build**: clear value, good data, low risk |
+
 ## What the cockpit does
 
 The demo has six views:
