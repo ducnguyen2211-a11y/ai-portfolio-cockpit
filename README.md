@@ -6,7 +6,7 @@ A case study on AI portfolio governance in a large, decentralized group, with a 
 
 **[Open the live demo →](https://YOUR-APP.streamlit.app)** · [Operating model](docs/operating-model.md) · [Roadmap](docs/roadmap.md) · [CSM case](docs/csm-case.md)
 
-![AI Portfolio Cockpit, portfolio view](docs/img/portfolio.png)
+![AI Portfolio Cockpit, review queue for incoming AI requests](docs/img/portfolio.png)
 
 > **Fictiva Group is fictional.** All initiatives, brands, vendors and numbers are invented. The patterns reflect
 > what typically happens in large enterprises. EU AI Act classification is simplified and not legal advice.
