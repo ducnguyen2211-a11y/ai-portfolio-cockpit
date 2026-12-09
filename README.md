@@ -58,12 +58,13 @@ Same six facts, same nine questions. All three are in the demo.
 
 ## What the cockpit does
 
-The demo has six views:
+The demo has two roles. Divisions send requests, the central AI team reviews them. Seven views:
 
 | View | Question it answers |
 |---|---|
+| **Review queue** | For the central AI team: incoming requests with a pre-assessment (the rule outcome, EU AI Act risk, similar projects, missing facts). The rules suggest, a person decides. Overruling the rules needs a reason, and those reasons show where the rules need work |
+| **New request** | For the divisions. First: does it already exist? Ask the register in plain language (the retrieval step of a RAG design). Then the request itself. It asks about the problem, not the solution: how it is done today, how big it is today, who has it, what changes when it is solved and what happens if the AI is wrong. The division sees its status and the reply, not the rule outcome, so nobody tunes the answers until the form says "Build" |
 | **Portfolio** | What exists, what does it cost, and what should happen with each project? |
-| **Check your idea** | The front door. First: does it already exist? Ask the register in plain language (the retrieval step of a RAG design). Then the funding request. It asks about the problem, not the solution: how it is done today, who has it, what changes when it is solved and what happens if the AI is wrong. The cockpit derives the AI technique and the EU AI Act risk level itself, recommends the next step, and the request goes into the register |
 | **Duplicates** | Which capabilities are built more than once, and which project should become the shared one? |
 | **AI in SAP, Microsoft & co.** | Which AI features came with licensed tools, what do they cost, and which should stay on? |
 | **Value vs data** | Where is value high and data ready, and where is money going into experiments with little return? |
@@ -306,11 +307,12 @@ The demo is the visible part. The work is organizational. The short version:
 - **Rollout in three steps.** AI census in the first 90 days (no judging, no banning), quick wins in months 3–6,
   reuse and a quarterly portfolio review in months 6–12.
 
-- **Intake, not surveys.** Divisions that want central support or funding submit their idea through *Check your idea*.
-  The recommendation decides the path: seed funding, access to an existing solution, a group licence, the BI team or
-  legal review. Every request becomes a register entry, so the register stays current without a yearly census.
-- **Ask before you build.** Most duplicates happen because nobody knew the solution existed. The first step of
-  *Check your idea* lets anyone ask the register in plain language. It is designed as **RAG** (retrieval-augmented
+- **Intake, not surveys.** Divisions that want central support or funding send a request. The central AI team
+  reviews it with the cockpit's pre-assessment and decides: approve a pilot, redirect to an existing solution or the
+  group licence, ask for missing facts, or reject. Every request is logged, so the register stays current without a
+  yearly census. A request without a baseline gets "needs info", because nobody could prove the benefit later.
+- **Ask before you build.** Most duplicates happen because nobody knew the solution existed. The first step of a
+  *New request* lets anyone ask the register in plain language. It is designed as **RAG** (retrieval-augmented
   generation): retrieve the matching register entries, then let an LLM answer only from them, with a link to each
   entry. The demo implements the retrieval step with keyword matching and shows the entries directly, so it runs
   without an API key. Production would retrieve by embeddings, which also handles other languages and loose wording.
@@ -320,7 +322,7 @@ The demo is the visible part. The work is organizational. The short version:
 
 | Discipline | Its question | Relation to the cockpit |
 |---|---|---|
-| **Demand management / intake** | Which requests get money and people? | *Check your idea* is the intake for AI requests |
+| **Demand management / intake** | Which requests get money and people? | *New request* and the *Review queue* are the intake for AI requests |
 | **AI governance** | Which AI do we run, with what risk, and who is accountable? | The register and the red lines (EU AI Act) |
 | **Application portfolio management** | Which applications do we have, and what replaces what? | Duplicates and shared components, for AI only |
 | **FinOps** | Do we spend efficiently? Who uses how much, at what unit cost? | Supplies cost and usage. It does not decide whether a project should exist |
@@ -341,10 +343,11 @@ python cockpit.py   # self-check of the decision rules
 ## Project structure
 
 ```
-app.py                  Streamlit demo (six views)
+app.py                  Streamlit demo (seven views)
 cockpit.py              Assessment logic: rule ladders for initiatives and embedded AI, EU AI Act class, duplicate leads
 data/initiatives.csv    63 fictional initiatives across 6 divisions
 data/embedded_ai.csv    20 fictional AI features inside licensed tools
+data/requests.csv       6 fictional requests from divisions, for the review queue
 docs/operating-model.md How to run this in a real company, including people and enablement
 docs/roadmap.md         What the freed budget builds, in which order
 docs/csm-case.md        The same account from the vendor's side

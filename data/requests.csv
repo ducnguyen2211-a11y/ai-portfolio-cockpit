@@ -1,0 +1,7 @@
+id,submitted,name,division,metric,baseline,today,wrong,reach,gain,cost,data,status,note
+R-010,2026-11-24,Meeting notes for store managers,Fashion Retail,Minutes spent writing notes per week,About 2 hours per manager a week,commodity,internal_low,3,0,2000,4,Redirected,"Use Meeting Recap in the Office Suite, already licensed. No separate tool."
+R-011,2026-12-01,Our sales team spends an hour a day sorting customer emails,Consumer Goods,Hours spent on sorting per week,About 25 hours a week across the team,language,internal_low,2,0,500,4,New,
+R-012,2026-12-02,Rank applicants for store jobs automatically,Corporate,Days from application to hire,21 days on average,language,hr_employment,3,0,8000,4,New,
+R-013,2026-12-03,Predict demand per article to cut overstock at season end,Fashion Retail,Share of stock left at season end,,prediction,internal_low,3,1,8000,4,New,
+R-014,2026-12-04,Explain weekly warehouse KPIs to managers,Logistics,Time managers spend reading the KPI report,About 30 minutes per manager a week,reporting,internal_low,2,0,2000,4,New,
+R-015,2026-12-05,Answer customer questions about payment plans in the app,Financial Services,Share of payment questions solved without an agent,"About 4,000 calls a month",language,customer_facing,4,1,8000,4,New,

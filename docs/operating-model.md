@@ -74,7 +74,7 @@ That looks circular, because the same page says estimates are unreliable. It is 
 
 ### Intake (new ideas)
 
-1. Idea is entered in the register via “Check your idea” (5 minutes).
+1. The division sends a request (5 minutes). The central AI team reviews it in the review queue.
 2. Automatic first assessment: needs AI or not, technique, EU AI Act class, existing similar initiatives.
 3. If a shared component exists: conversation with its lead team before anything else.
 4. If high-risk or prohibited: routed to the governance process, not built in the division.

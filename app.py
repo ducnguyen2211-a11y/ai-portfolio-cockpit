@@ -1,4 +1,5 @@
 """AI Portfolio Cockpit – Fictiva Group (fictional case study).   streamlit run app.py"""
+import datetime as dt
 import zlib
 
 import altair as alt
@@ -7,7 +8,7 @@ import streamlit as st
 
 from cockpit import (AI_ACT, COST_FREED, NEEDS_AI, SCENARIOS, SHARED_COMPONENT, assess, assess_portfolio,
                      DEFAULT_TOOL, EMBEDDED_DECISIONS, GROUP_PLATFORM, ask_register, find_leads, freed as freed_by,
-                     load, load_embedded, roadmap)
+                     load, load_embedded, roadmap, ACTIONS, assess_request, load_requests)
 
 BUCKET = {
     "Scale (shared component)": "Build", "Go": "Build", "Strategic bet": "Build",
@@ -78,7 +79,7 @@ def portfolio() -> pd.DataFrame:
 
 df = portfolio()
 NEXT_STEP = {
-    "Build": "Eligible for seed funding and the shared components. The pilot starts with the stop criteria below.",
+    "Build": "Eligible for seed funding and the shared components. Agree stop criteria before day one.",
     "Build as shared": "Eligible for seed funding. Build it once for every division that needs it.",
     "Pilot": "Seed funding for a 3-month pilot with a stop date. No extension without measured value.",
     "Merge": "No separate budget. You get access to the existing solution and keep your own content.",
@@ -89,7 +90,7 @@ NEXT_STEP = {
     "Stop": "Not funded. Submit again once there is a measured use.",
     "Red line": "Goes to legal and privacy review first. No funding until it is cleared.",
 }
-st.session_state.setdefault("submitted", [])
+st.session_state.setdefault("requests", load_requests())   # demo: lives in this browser session
 raw = load()
 spend = df["monthly_cost_eur"].sum()
 freed = df["cost_freed"].sum()
@@ -101,8 +102,9 @@ st.html('<p class="lede">Every division at Fictiva Group is building something w
         'This cockpit shows which of it should exist.</p>'
         '<p class="fine">Fictional company, invented data. EU AI Act classification simplified, not legal advice.</p>')
 
-tab_overview, tab_check, tab_dupes, tab_embedded, tab_matrix, tab_model = st.tabs(
-    ["Portfolio", "Check your idea", "Duplicates", "AI in SAP, Microsoft & co.", "Value vs data", "Operating model"])
+tab_review, tab_request, tab_overview, tab_dupes, tab_embedded, tab_matrix, tab_model = st.tabs(
+    ["Review queue", "New request", "Portfolio", "Duplicates", "AI in SAP, Microsoft & co.", "Value vs data",
+     "Operating model"])
 
 # --- Portfolio -----------------------------------------------------------------
 with tab_overview:
@@ -133,7 +135,7 @@ with tab_overview:
     div = f[0].multiselect("Division", sorted(df.division.unique()), placeholder="All divisions")
     dec = f[1].multiselect("Decision", list(dict.fromkeys(LABEL.values())), placeholder="All decisions")
     q = f[2].text_input("Search", placeholder="Chatbot, invoice, HR …")
-    reg = pd.concat([pd.DataFrame(st.session_state.submitted), df], ignore_index=True)
+    reg = df
     view = reg[reg.division.isin(div or reg.division) & reg.label.isin(dec or reg.label)]
     if q:
         view = view[view[["name", "description", "capability", "brand"]].apply(
@@ -150,8 +152,7 @@ with tab_overview:
                        "adoption": st.column_config.ProgressColumn("Used by", min_value=0, max_value=100, format="%.0f %%"),
                        "ai_act": "EU AI Act risk", "value_measured": "Value measured",
                        "reason": st.column_config.TextColumn("Why", width="large")})
-    new = len(st.session_state.submitted)
-    st.caption(f"{len(view)} of {len(reg)} projects" + (f", {new} submitted in this session" if new else ""))
+    st.caption(f"{len(view)} of {len(reg)} projects")
 
 # --- Duplicates ----------------------------------------------------------------
 with tab_dupes:
@@ -249,13 +250,61 @@ with tab_matrix:
                                 alt.Tooltip("data_readiness:Q", title="data readiness")]))
     st.altair_chart(chart(scatter.properties(height=520).interactive()), use_container_width=True)
 
-# --- Idea check ----------------------------------------------------------------
-with tab_check:
+# --- Review queue: the central AI team decides --------------------------------
+records = df.to_dict("records")
+STATUS_OF = {"Approve pilot": "Approved", "Redirect": "Redirected", "Needs info": "Needs info", "Reject": "Rejected"}
+with tab_review:
+    reqs = st.session_state.requests
+    pre = {r["id"]: assess_request(r, records, leads) for r in reqs}
+    open_ids = [r["id"] for r in reqs if r["status"] in ("New", "Needs info")]
+    st.markdown(f"Requests from the divisions. The rules suggest, you decide. **{len(open_ids)} open.**")
+    st.dataframe(pd.DataFrame([{
+        "ID": r["id"], "Submitted": r["submitted"], "Request": r["name"], "Division": r["division"],
+        "Rules suggest": LABEL[pre[r["id"]]["decision"]], "Risk": pre[r["id"]]["ai_act"],
+        "Similar projects": int((df.capability == pre[r["id"]]["capability"]).sum()) if pre[r["id"]]["capability"] != "other" else 0,
+        "Missing": ", ".join(pre[r["id"]]["missing"]) or "–", "Status": r["status"]} for r in reversed(reqs)]),
+        hide_index=True, use_container_width=True,
+        column_config={"Request": st.column_config.TextColumn(width="large")})
+
+    if open_ids:
+        by_id = {r["id"]: r for r in reqs}
+        rid = st.selectbox("Open a request", open_ids, format_func=lambda i: f"{i} · {by_id[i]['name']}")
+        req, r = by_id[rid], pre[rid]
+        bucket, label = BUCKET[r["decision"]], LABEL[r["decision"]]
+        st.html(f'<div class="verdict"><span class="tag"><span class="dot" style="background:{COLOR_OF[bucket]}"></span>'
+                f'Rules suggest</span><h2>{label}</h2><p>{r["reason"]}</p></div>')
+        c = st.columns(3, gap="large")
+        c[0].markdown(f"**Does it need AI?**  \n{r['needs_ai']}")
+        c[1].markdown(f"**Right technique**  \n{r['ai_function']}")
+        c[2].markdown(f"**EU AI Act: {r['ai_act']}**  \n{r['ai_act_reason']}")
+        st.markdown(f"**Success metric:** {req['metric'] or '–'}  \n**Today:** {req['baseline'] or '–'}")
+        if r["missing"]:
+            st.warning(f"Missing: {', '.join(r['missing'])}. Without a baseline nobody can prove the benefit later.")
+        same = df[df.capability == r["capability"]]
+        if r["capability"] != "other" and len(same):
+            st.markdown(f"**Similar projects in the register: {len(same)}**")
+            st.dataframe(same[["name", "division", "status", "label"]], hide_index=True, use_container_width=True,
+                         column_config={"name": "Project", "division": "Division", "status": "Status", "label": "Decision"})
+
+        with st.form(f"decide_{rid}", border=False):
+            act = st.radio("Your decision", ACTIONS, index=ACTIONS.index(r["expected_action"]), horizontal=True)
+            note = st.text_area("Reply to the division", NEXT_STEP[label], height=80)
+            why = st.text_input("Why do you decide differently from the rules?",
+                                help="Only needed when your decision differs. These notes show where the rules need work.")
+            if st.form_submit_button("Save decision", type="primary"):
+                if act != r["expected_action"] and not why.strip():
+                    st.error("Add a reason when you overrule the rules.")
+                else:
+                    req.update(status=STATUS_OF[act], note=note.strip(), override=why.strip())
+                    st.rerun()
+
+# --- New request: what the divisions see ----------------------------------------
+with tab_request:
     st.markdown("#### 1. Does it already exist?")
     ask = st.text_input("Describe what you need in your own words", placeholder="e.g. a chatbot that answers return questions",
                         help="Retrieval step of a RAG design. The demo uses keyword matching.")
     if ask:
-        hits = ask_register(ask, df.to_dict("records"), load_embedded())
+        hits = ask_register(ask, records, load_embedded())
         if not hits:
             st.markdown("No match. Go to step 2.")
         else:
@@ -274,15 +323,15 @@ with tab_check:
                          column_config={"What it does": st.column_config.TextColumn(width="large")})
 
     st.markdown("#### 2. Request support or funding")
-    with st.form("idea", border=False):
+    with st.form("idea", border=False, clear_on_submit=True):
         name = st.text_input("What problem do you want to solve?",
                              placeholder="e.g. our sales team spends an hour a day sorting customer emails")
         c = st.columns(2, gap="large")
         division = c[0].selectbox("Which division has the problem?", sorted(df.division.unique()))
-        metric = c[1].text_input("How will you know it worked?", placeholder="e.g. hours spent on sorting per week",
-                                 help="No metric, no funding.")
+        metric = c[1].text_input("How will you know it worked?", placeholder="e.g. hours spent on sorting per week")
+        baseline = st.text_input("How big is it today?", placeholder="e.g. about 25 hours a week across the team",
+                                 help="The starting point. Without it, nobody can prove the benefit later.")
         c = st.columns(2, gap="large")
-        # The answers map onto the same rules: how it is done today decides whether AI is needed and which kind
         today_opts = {"Someone reads reports and explains the numbers": "reporting",
                       "Someone types data from documents into a system": "rules_mostly",
                       "Someone reads or writes a lot of text": "language",
@@ -298,80 +347,39 @@ with tab_check:
         c = st.columns(2, gap="large")
         reach_opts = {"A few people, now and then": 1, "One team, every week": 2,
                       "A whole department, every day": 3, "Customers or several departments": 4}
-        reach = reach_opts[c[0].selectbox("Who has the problem, and how often?", list(reach_opts), index=1)]
+        reach = c[0].selectbox("Who has the problem, and how often?", list(reach_opts), index=1)
         gain_opts = {"It saves time": 0, "It means fewer mistakes": 0, "It brings revenue or cuts costs": 1}
-        gain = gain_opts[c[1].selectbox("What changes when it's solved?", list(gain_opts),
-                                        help="Saved time only counts if it goes into other work.")]
+        gain = c[1].selectbox("What changes when it's solved?", list(gain_opts),
+                              help="Saved time only counts if it goes into other work.")
         c = st.columns(2, gap="large")
-        cost_opts = {"Switch on a feature in a tool we already pay for": 500,
-                     "Buy a ready-made tool": 2_000,
+        cost_opts = {"Switch on a feature in a tool we already pay for": 500, "Buy a ready-made tool": 2_000,
                      "Build it with IT or a partner": 8_000}
-        cost = cost_opts[c[0].selectbox("How would you get it?", list(cost_opts), index=1)]
+        cost = c[0].selectbox("How would you get it?", list(cost_opts), index=1)
         data_opts = {"Clean and easy to get": 4, "There, but messy": 2, "Missing or locked away": 1}
-        data = data_opts[c[1].selectbox("Is the data there?", list(data_opts))]
-        submitted = st.form_submit_button("Assess", type="primary")
+        data = c[1].selectbox("Is the data there?", list(data_opts))
+        if st.form_submit_button("Send request", type="primary"):
+            if not name.strip():
+                st.error("Describe the problem first.")
+            else:
+                rid = f"R-{len(st.session_state.requests) + 10:03d}"
+                st.session_state.requests.append({
+                    "id": rid, "submitted": dt.date.today().isoformat(), "name": name.strip(), "division": division,
+                    "metric": metric.strip(), "baseline": baseline.strip(), "today": today_opts[today],
+                    "wrong": wrong_opts[wrong], "reach": reach_opts[reach], "gain": gain_opts[gain],
+                    "cost": cost_opts[cost], "data": data_opts[data], "status": "New", "note": "", "mine": True})
+                st.session_state.sent = rid
+                st.rerun()
 
-    if submitted:
-        # Levels, not euros: the rules only need the order of magnitude (see value_score in cockpit.py)
-        value = {1: 1_000, 2: 3_000, 3: 10_000, 4: 25_000, 5: 60_000}[reach + gain]
-        # The capability comes from the problem text: the closest own project in the register, if any
-        hit = next(iter(ask_register(name, df.to_dict("records"), [])), None)
-        cap = hit["capability"] if hit else "other"
-        task_key = "commodity" if cap == "meeting_assistant" else today_opts[today]
-        idea = {"id": "NEW", "name": name, "capability": cap, "task_profile": task_key, "risk_domain": wrong_opts[wrong],
-                "status": "Idea", "monthly_cost_eur": cost, "value_eur_month": value, "value_measured": "no",
-                "target_users": 0, "active_users": 0, "data_readiness": data}
-        st.session_state.draft = {**idea, **assess(idea, leads.get(cap)), "division": division, "metric": metric.strip()}
-
-    if "draft" in st.session_state:
-        r = st.session_state.draft
-        cap = r["capability"]
-        bucket = BUCKET[r["decision"]]
-        st.html(f'<div class="verdict"><span class="tag"><span class="dot" style="background:{COLOR_OF[bucket]}"></span>'
-                f'{bucket}</span><h2>{LABEL[r["decision"]]}</h2><p>{r["reason"]}</p></div>')
-        c = st.columns(3, gap="large")
-        c[0].markdown(f"**Does it need AI?**  \n{r['needs_ai']}")
-        c[1].markdown(f"**Right technique**  \n{r['ai_function']}")
-        c[2].markdown(f"**EU AI Act: {r['ai_act']}**  \n{r['ai_act_reason']}")
-        same = df[df.capability == cap]
-        if cap != "other" and len(same):
-            st.markdown(f"**Already in the register {len(same)} times.** Talk to these teams before building.")
-            st.dataframe(same[["name", "division", "vendor", "label"]], hide_index=True, use_container_width=True,
-                         column_config={"name": "Project", "division": "Division", "vendor": "Vendor",
-                                        "label": "Decision"})
-        if bucket == "Build":
-            st.markdown("**Kill criteria for the pilot**, agreed before day one:\n"
-                        "- At least 20 % of target users active after 8 weeks\n"
-                        "- Value measured after 3 months, against the baseline agreed at the start\n"
-                        "- For LLM features: at least 90 % pass rate on the evaluation set before launch\n"
-                        "- Miss one and the pilot stops or is redesigned. No extension by default.")
-
-        label = LABEL[r["decision"]]
-        st.markdown(f"**Next step if you submit:** {NEXT_STEP[label]}")
-
-        def submit(r=r, label=label):
-            n = len(st.session_state.submitted) + 1
-            st.session_state.submitted.append(
-                {**r, "id": f"NEW-{n:02d}", "label": label, "bucket": BUCKET[r["decision"]], "status": "Submitted",
-                 "brand": "", "vendor": "", "adoption": None, "description": r["metric"]})
-            del st.session_state.draft
-
-        if r["metric"] and r["name"].strip():
-            st.button("Submit to the register", type="primary", on_click=submit)
-        else:
-            st.info("Add the problem and how you will know it worked, then submit.")
-        st.caption("Demo: submissions stay in this browser session.")
-
-    if st.session_state.submitted:
-        last = st.session_state.submitted[-1]
-        if "draft" not in st.session_state:
-            st.success(f"**{last['id']}** is in the register: {last['name']} ({last['division']}). "
-                       f"{NEXT_STEP[last['label']]}")
-        st.markdown("**Submitted in this session**")
-        st.dataframe(pd.DataFrame(st.session_state.submitted)[["id", "name", "division", "label", "metric"]],
+    if st.session_state.get("sent"):
+        st.success(f"**{st.session_state.sent}** is with the central AI team. You'll hear back within 10 working days.")
+    mine = [r for r in st.session_state.requests if r.get("mine")]
+    if mine:
+        st.markdown("**Your requests**")
+        st.dataframe(pd.DataFrame([{"ID": r["id"], "Request": r["name"], "Status": r["status"], "Reply": r["note"] or "–"}
+                                   for r in mine]),
                      hide_index=True, use_container_width=True,
-                     column_config={"id": "ID", "name": "Idea", "division": "Division", "label": "Decision",
-                                    "metric": "Success metric"})
+                     column_config={"Reply": st.column_config.TextColumn(width="large")})
+    st.caption("Demo: requests stay in this browser session. Switch to the Review queue to decide on them.")
 
 # --- Operating model -----------------------------------------------------------
 with tab_model:

@@ -331,6 +331,41 @@ def ask_register(query: str, initiatives: list[dict], embedded: list[dict], top:
     return [h for h in hits if h["score"] >= best / 2][:top]
 
 
+# --- Requests: divisions ask, the central team reviews ---------------------------
+REQUESTS = Path(__file__).parent / "data" / "requests.csv"
+ACTIONS = ["Approve pilot", "Redirect", "Needs info", "Reject"]
+EXPECTED_ACTION = {"Go": "Approve pilot", "Scale (shared component)": "Approve pilot", "Strategic bet": "Approve pilot",
+                   "Merge": "Redirect", "Buy": "Redirect", "No AI needed": "Redirect", "Fix data first": "Needs info",
+                   "Deprioritize": "Reject", "Stop (zombie)": "Reject", "Red line": "Reject"}
+VALUE_LEVEL = {1: 1_000, 2: 3_000, 3: 10_000, 4: 25_000, 5: 60_000}  # rules only need the order of magnitude
+
+
+def load_requests() -> list[dict]:
+    with REQUESTS.open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        for k in ("reach", "gain", "cost", "data"):
+            r[k] = int(r[k])
+    return rows
+
+
+def assess_request(req: dict, portfolio: list[dict], leads: dict[str, str]) -> dict:
+    """Pre-assessment for the reviewer: the rule outcome, what is missing, and the action the rules suggest."""
+    hit = next(iter(ask_register(req["name"], portfolio, [])), None)   # capability = closest own project
+    cap = hit["capability"] if hit else "other"
+    idea = {"id": req["id"], "name": req["name"], "capability": cap,
+            "task_profile": "commodity" if cap == "meeting_assistant" else req["today"],
+            "risk_domain": req["wrong"], "status": "Idea", "monthly_cost_eur": req["cost"],
+            "value_eur_month": VALUE_LEVEL[req["reach"] + req["gain"]], "value_measured": "no",
+            "target_users": 0, "active_users": 0, "data_readiness": req["data"]}
+    r = {**idea, **assess(idea, leads.get(cap))}
+    missing = [k for k in ("metric", "baseline") if not req.get(k, "").strip()]
+    expected = EXPECTED_ACTION[r["decision"]]
+    if missing and expected == "Approve pilot":
+        expected = "Needs info"
+    return {**r, "missing": missing, "expected_action": expected}
+
+
 if __name__ == "__main__":  # self-check
     p = {r["id"]: r for r in assess_portfolio()}
     assert len(p) == 63
@@ -351,6 +386,11 @@ if __name__ == "__main__":  # self-check
     assert {"E02", "F16"} <= set(ids("something that summarizes meetings"))
     assert "C06" in ids("read invoices automatically") and ids("zzz qqq") == []
     assert ask_register("our sales team spends an hour a day sorting customer emails", i_rows, [])[0]["capability"] == "email_triage"
+    lead_of = find_leads(load())
+    q = {r["id"]: assess_request(r, i_rows, lead_of) for r in load_requests()}
+    assert q["R-011"]["decision"] == "Merge" and q["R-012"]["decision"] == "Red line"
+    assert q["R-014"]["decision"] == "No AI needed" and q["R-015"]["decision"] == "Merge"
+    assert q["R-013"]["missing"] == ["baseline"] and q["R-013"]["expected_action"] == "Needs info"
     lo, base, hi = (freed(list(p.values()), SCENARIOS[k]) for k in SCENARIOS)
     assert lo < base < hi and base == sum(r["cost_freed"] for r in p.values())
     print(f"freed/month: {lo:,.0f} | {base:,.0f} | {hi:,.0f}")
