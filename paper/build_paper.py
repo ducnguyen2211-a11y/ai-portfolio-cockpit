@@ -23,8 +23,8 @@ E = load_embedded()
 UNREVIEWED = sum(e["status"] == "On by default" and e["reviewed"] == "no" for e in E)
 assert (len(A), SPEND, BUCKETS["Build"], DUPES, UNREVIEWED) == (63, 149_400, 19, 29, 3)
 
-BLUE = "#2340ff"
-COLORS = {"Build": BLUE, "Consolidate": "#8a9bff", "Rework": "#c9c3b6", "Stop": "#141414"}
+BLUE = "#1e3a2b"
+COLORS = {"Build": BLUE, "Consolidate": "#8fa98a", "Rework": "#d9b56a", "Stop": "#b4623b"}
 pct = lambda x: f"{x * 100:.0f}"
 
 SOURCES = [
@@ -54,7 +54,7 @@ def bar(parts, total):
     for name, n in parts:
         w = n / total * 640
         out.append(f'<rect x="{x + 1:.1f}" y="4" width="{w - 2:.1f}" height="40" rx="20" fill="{COLORS[name]}"/>'
-                   f'<text x="{x + 6:.1f}" y="70" font-size="18" font-weight="800" fill="#141414">{n}</text>'
+                   f'<text x="{x + 6:.1f}" y="70" font-size="18" font-weight="800" fill="#1b1f1a">{n}</text>'
                    f'<text x="{x + 6:.1f}" y="88" font-size="12" fill="#5f5b54">{name}</text>')
         x += w
     return "".join(out) + "</svg>"
@@ -67,11 +67,11 @@ def jcurve():
     d = "M" + " C".join([f"{pts[0][0]},{pts[0][1]}"] + [
         f"{(a[0] + b[0]) / 2},{a[1]} {(a[0] + b[0]) / 2},{b[1]} {b[0]},{b[1]}" for a, b in zip(pts, pts[1:])])
     return (f'<svg viewBox="0 0 680 220" width="680" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">'
-            f'<line x1="30" x2="670" y1="{base}" y2="{base}" stroke="#ffffff" stroke-opacity=".45" stroke-dasharray="3 6"/>'
-            f'<path d="{d}" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>'
-            f'<text x="40" y="{base + 72}" font-size="16" fill="#ffffff" fill-opacity=".8">First: new processes, skills, data</text>'
-            f'<text x="440" y="{base - 122}" font-size="16" fill="#ffffff" fill-opacity=".8">Then: the gain</text>'
-            f'<text x="670" y="{base - 10}" font-size="13" fill="#ffffff" fill-opacity=".6" text-anchor="end">before</text></svg>')
+            f'<line x1="30" x2="670" y1="{base}" y2="{base}" stroke="#f4eee2" stroke-opacity=".45" stroke-dasharray="3 6"/>'
+            f'<path d="{d}" fill="none" stroke="#f4eee2" stroke-width="5" stroke-linecap="round"/>'
+            f'<text x="40" y="{base + 72}" font-size="16" fill="#f4eee2" fill-opacity=".8">First: new processes, skills, data</text>'
+            f'<text x="440" y="{base - 122}" font-size="16" fill="#f4eee2" fill-opacity=".8">Then: the gain</text>'
+            f'<text x="670" y="{base - 10}" font-size="13" fill="#f4eee2" fill-opacity=".6" text-anchor="end">before</text></svg>')
 
 
 def page(cls, body, src="", n=None):
@@ -91,14 +91,20 @@ def head(tag, title, sub=""):
     return (f'<p class="pill">{tag}</p><h2>{title}</h2>' + (f'<p class="sub">{sub}</p>' if sub else ""))
 
 
+# Cover profile: drop a square photo at paper/img/profile.jpg; until then the initials show.
+LINKEDIN = "https://www.linkedin.com/in/duc-nguyen-ngoc-"
+PHOTO = ROOT / "paper" / "img" / "profile.jpg"
+AVATAR = ('<img class="avatar" src="img/profile.jpg" alt="Duc Nguyen">' if PHOTO.exists()
+          else '<div class="avatar">DN</div>')
+
 P = []
-P.append(page("cover", """
+P.append(page("cover", f"""
   <div class="cover-top"><p class="pill">AI Value Report 2026</p><p class="pill ghost">3-minute read</p></div>
   <h1>Which AI <em>should</em> exist?</h1>
   <p class="lead">Companies have more AI than ever. Most of it saves time. Very little of it creates value.</p>
   <div class="grow"></div>
-  <div class="cover-bottom"><p class="byline">Duc Nguyen<span>AI Product Manager</span></p>
-  <p class="arrow">↘</p></div>
+  <div class="cover-bottom">{AVATAR}<p class="byline">Duc Nguyen<span>AI Product Manager</span>
+  <a href="{LINKEDIN}">{LINKEDIN.removeprefix("https://www.")}</a></p></div>
 """, "Based on published research. The test case uses a fictional company."))
 
 P.append(page("", head("01 · The situation", "AI is <em>everywhere.</em>")
