@@ -63,7 +63,7 @@ The demo has six views:
 | View | Question it answers |
 |---|---|
 | **Portfolio** | What exists, what does it cost, and what should happen with each project? |
-| **Check your idea** | For a new idea: does it need AI at all, which technique fits, and what is its risk level under the EU AI Act? |
+| **Check your idea** | The front door for funding. A division describes its idea and gets a recommendation, the right technique, the EU AI Act risk level and the next step, then submits it to the register |
 | **Duplicates** | Which capabilities are built more than once, and which project should become the shared one? |
 | **AI inside bought tools** | Which AI features came with licensed tools, what do they cost, and which should stay on? |
 | **Value vs data** | Where is value high and data ready, and where is money going into experiments with little return? |
@@ -305,6 +305,22 @@ The demo is the visible part. The work is organizational. The short version:
   ready contracts and seed funding. Teams that go their own way may, but run every review themselves.
 - **Rollout in three steps.** AI census in the first 90 days (no judging, no banning), quick wins in months 3–6,
   reuse and a quarterly portfolio review in months 6–12.
+
+- **Intake, not surveys.** Divisions that want central support or funding submit their idea through *Check your idea*.
+  The recommendation decides the path: seed funding, access to an existing solution, a group licence, the BI team or
+  legal review. Every request becomes a register entry, so the register stays current without a yearly census.
+
+### Where this sits next to other disciplines
+
+| Discipline | Its question | Relation to the cockpit |
+|---|---|---|
+| **Demand management / intake** | Which requests get money and people? | *Check your idea* is the intake for AI requests |
+| **AI governance** | Which AI do we run, with what risk, and who is accountable? | The register and the red lines (EU AI Act) |
+| **Application portfolio management** | Which applications do we have, and what replaces what? | Duplicates and shared components, for AI only |
+| **FinOps** | Do we spend efficiently? Who uses how much, at what unit cost? | Supplies cost and usage. It does not decide whether a project should exist |
+
+In a real company the cockpit would read cost and usage from FinOps and SaaS management data, and write its decisions
+back into the application portfolio and AI governance tools that are already in place.
 
 Roles, processes, register fields, KPIs and risks are in **[docs/operating-model.md](docs/operating-model.md)**.
 

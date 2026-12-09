@@ -77,6 +77,19 @@ def portfolio() -> pd.DataFrame:
 
 
 df = portfolio()
+NEXT_STEP = {
+    "Build": "Eligible for seed funding and the shared components. The pilot starts with the stop criteria below.",
+    "Build as shared": "Eligible for seed funding. Build it once for every division that needs it.",
+    "Pilot": "Seed funding for a 3-month pilot with a stop date. No extension without measured value.",
+    "Merge": "No separate budget. You get access to the existing solution and keep your own content.",
+    "Buy": "No build budget. Request seats on the group licence instead.",
+    "Fix data first": "Funding goes to the data work first. Submit again once data quality is 3 or higher.",
+    "No AI needed": "Handed to the BI team. A report solves this faster and cheaper.",
+    "Drop": "Not funded. Submit again with a stronger value case.",
+    "Stop": "Not funded. Submit again once there is a measured use.",
+    "Red line": "Goes to legal and privacy review first. No funding until it is cleared.",
+}
+st.session_state.setdefault("submitted", [])
 raw = load()
 spend = df["monthly_cost_eur"].sum()
 freed = df["cost_freed"].sum()
@@ -122,7 +135,8 @@ with tab_overview:
     div = f[0].multiselect("Division", sorted(df.division.unique()), placeholder="All divisions")
     dec = f[1].multiselect("Decision", list(dict.fromkeys(LABEL.values())), placeholder="All decisions")
     q = f[2].text_input("Search", placeholder="Chatbot, invoice, HR …")
-    view = df[df.division.isin(div or df.division) & df.label.isin(dec or df.label)]
+    reg = pd.concat([pd.DataFrame(st.session_state.submitted), df], ignore_index=True)
+    view = reg[reg.division.isin(div or reg.division) & reg.label.isin(dec or reg.label)]
     if q:
         view = view[view[["name", "description", "capability", "brand"]].apply(
             lambda c: c.str.contains(q, case=False)).any(axis=1)]
@@ -138,7 +152,9 @@ with tab_overview:
                        "adoption": st.column_config.ProgressColumn("Used by", min_value=0, max_value=100, format="%.0f %%"),
                        "ai_act": "EU AI Act risk", "value_measured": "Value measured",
                        "reason": st.column_config.TextColumn("Why", width="large")})
-    st.caption(f"{len(view)} of {len(df)} projects. Hover a cell in the Why column to read the full reason.")
+    new = len(st.session_state.submitted)
+    st.caption(f"{len(view)} of {len(reg)} projects" + (f", including {new} submitted in this session" if new else "")
+               + ". Hover a cell in the Why column to read the full reason.")
 
 # --- Duplicates ----------------------------------------------------------------
 with tab_dupes:
@@ -243,9 +259,14 @@ with tab_matrix:
 
 # --- Idea check ----------------------------------------------------------------
 with tab_check:
-    st.markdown("Have an AI idea? Answer six questions and get a recommendation before anyone starts building.")
+    st.markdown("Want support or funding for an AI idea? Every request starts here. Answer the questions, see the "
+                "recommendation, then submit it to the register. No entry in the register, no central budget.")
     with st.form("idea", border=False):
         name = st.text_input("What's the idea?", "AI that summarizes our weekly sales dashboard")
+        c = st.columns(2, gap="large")
+        division = c[0].selectbox("Which division asks?", sorted(df.division.unique()))
+        metric = c[1].text_input("How will you measure success?", placeholder="e.g. hours of manual reporting per week",
+                                 help="Agreed before the start. Without a metric there is no funding.")
         cap_opts = {"Chatbot for customers": "customer_chatbot", "Read documents (invoices, forms …)": "document_extraction",
                     "Generate texts": "content_generation", "Search internal knowledge": "knowledge_search",
                     "Sort or route emails and tickets": "email_triage", "Summarize a dashboard or report": "dashboard_summary",
@@ -279,7 +300,11 @@ with tab_check:
         idea = {"id": "NEW", "name": name, "capability": cap, "task_profile": task_key, "risk_domain": who_opts[who],
                 "status": "Idea", "monthly_cost_eur": cost, "value_eur_month": value, "value_measured": "no",
                 "target_users": 0, "active_users": 0, "data_readiness": data}
-        r = assess(idea, leads.get(cap))
+        st.session_state.draft = {**idea, **assess(idea, leads.get(cap)), "division": division, "metric": metric.strip()}
+
+    if "draft" in st.session_state:
+        r = st.session_state.draft
+        cap, value = r["capability"], r["value_eur_month"]
         bucket = BUCKET[r["decision"]]
         st.html(f'<div class="verdict"><span class="tag"><span class="dot" style="background:{COLOR_OF[bucket]}"></span>'
                 f'{bucket}</span><h2>{LABEL[r["decision"]]}</h2><p>{r["reason"]}</p></div>')
@@ -299,6 +324,34 @@ with tab_check:
                         f"- At least €{value * 0.5:,.0f} measured value per month after 3 months (half the estimate)\n"
                         "- For LLM features: at least 90 % pass rate on the evaluation set before launch\n"
                         "- Miss one and the pilot stops or is redesigned. No extension by default.")
+
+        label = LABEL[r["decision"]]
+        st.markdown(f"**Next step if you submit:** {NEXT_STEP[label]}")
+
+        def submit(r=r, label=label):
+            n = len(st.session_state.submitted) + 1
+            st.session_state.submitted.append(
+                {**r, "id": f"NEW-{n:02d}", "label": label, "bucket": BUCKET[r["decision"]], "status": "Submitted",
+                 "brand": "", "vendor": "", "adoption": None, "description": r["metric"]})
+            del st.session_state.draft
+
+        if r["metric"]:
+            st.button("Submit to the register", type="primary", on_click=submit)
+        else:
+            st.info("Add how you will measure success, then assess again to submit.")
+        st.caption("Demo: submissions stay in this browser session. In a company they would land in the register "
+                   "database and in the division's funding request.")
+
+    if st.session_state.submitted:
+        last = st.session_state.submitted[-1]
+        if "draft" not in st.session_state:
+            st.success(f"**{last['id']}** is in the register: {last['name']} ({last['division']}). "
+                       f"{NEXT_STEP[last['label']]}")
+        st.markdown("**Submitted in this session**")
+        st.dataframe(pd.DataFrame(st.session_state.submitted)[["id", "name", "division", "label", "metric"]],
+                     hide_index=True, use_container_width=True,
+                     column_config={"id": "ID", "name": "Idea", "division": "Division", "label": "Decision",
+                                    "metric": "Success metric"})
 
 # --- Operating model -----------------------------------------------------------
 with tab_model:
