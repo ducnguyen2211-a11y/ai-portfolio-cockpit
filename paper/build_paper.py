@@ -99,7 +99,7 @@ AVATAR = ('<img class="avatar" src="img/profile.jpg" alt="Duc Nguyen">' if PHOTO
 
 P = []
 P.append(page("cover", f"""
-  <div class="cover-top"><p class="pill">AI Value Report 2026</p><p class="pill ghost">3-minute read</p></div>
+  <div class="cover-top"><p class="pill">AI Value Report 2026</p><p class="pill ghost">4-minute read</p></div>
   <h1>Which AI <em>should</em> exist?</h1>
   <p class="lead">Companies have more AI than ever.<br>Most of it saves time.<br>Very little of it creates value.</p>
   <div class="grow"></div>
@@ -161,18 +161,62 @@ P.append(page("", head("07 · The fix", "Nine questions for <em>every</em> AI pr
     + '<ol class="rules">' + "".join(f"<li><b>{r}</b><span>{t}</span></li>" for r, t in RULES) + "</ol>",
     "Derived from Gartner, RAND, BCG and the EU AI Act. Thresholds are starting points.", 8))
 
-P.append(page("", head("08 · Put to the test", "63 AI projects. <em>19</em> worth keeping.",
-                       "To test the nine questions, I built <b>Fictiva Group</b>:<br>a fictional group with 6 divisions, "
-                       "25 brands<br>and a realistic AI portfolio. You can run it yourself.")
+# ---------------------------------------------------------------- how the approach works, shown on the Fictiva case
+STEPS = [("Find every AI", "Days 0–90",
+          "Invoices, logins, AI gateway logs, a 5-minute form per project and one interview per division. "
+          "Rule: nothing gets stopped just for being reported."),
+         ("Collect six facts per project", "For each of the 63",
+          "Its risk under the EU AI Act. Whether the task needs AI at all. How many of the intended users really use it. "
+          "Its value in € per month. Data quality from 1 to 5. Whether another team builds the same."),
+         ("Ask the nine questions", "One decision each",
+          "Every project gets one decision and one sentence why. A manager can check and challenge it."),
+         ("Act and check again", "Every quarter",
+          "Stop, merge, pilot. Usage is checked after 8&nbsp;weeks, value after 3–12&nbsp;months. "
+          "The list is reviewed every quarter.")]
+P.append(page("", head("08 · How I approached it", "Four steps from chaos to a <em>decision.</em>",
+                       "I tested the approach on <b>Fictiva Group</b>: a fictional group<br>"
+                       "with 6 divisions, 25 brands and 63 AI projects.")
+    + '<ol class="steps">' + "".join(f"<li><div><b>{t}</b><span class=\"when\">{w}</span></div><p>{d}</p></li>"
+                                     for t, w, d in STEPS) + "</ol>"
+    + '<p class="punch">The rules are the easy part.<br>Finding all the AI is the real work.</p>',
+    "Fictiva Group is fictional. The sources and methods are real.", 9))
+
+BY_ID = {i["id"]: i for i in A}
+
+
+def case(pid, verdict, question):
+    i = BY_ID[pid]
+    use = f"{i['active_users'] / i['target_users']:.0%} of {i['target_users']:,} people"
+    val = f"€{i['value_eur_month']:,} a month, " + ("measured" if i["value_measured"] == "yes" else "only estimated")
+    rows = [("Costs", f"€{i['monthly_cost_eur']:,} a month"), ("Used by", use), ("Value", val),
+            ("Data quality", f"{i['data_readiness']} of 5")]
+    return (f'<div class="case"><p class="cname">{i["name"]}</p><p class="cdiv">{i["division"]}</p><dl>'
+            + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
+            + f'</dl><p class="cq">{question}</p><p class="cv">{verdict}</p></div>')
+
+
+assert BY_ID["C02"]["decision"] == "Stop (zombie)" and BY_ID["F01"]["decision"] == "Merge" and BY_ID["F09"]["decision"] == "Go"
+P.append(page("", head("09 · How it works", "Three projects. Three <em>decisions.</em>",
+                       "Same six facts, same nine questions. The first yes decides.")
+    + '<div class="cases">'
+    + case("C02", "Stop", "Q4: Hardly anyone uses it after 8 weeks, and no value is measured.")
+    + case("F01", "Merge", "Q6: Another division already runs the same chatbot. Use theirs.")
+    + case("F09", "Build", "None of Q1–Q8 applies: clear value, good data, low risk.")
+    + "</div>"
+    + '<p class="punch">No gut feeling. The same facts<br>lead to the same decision, every time.</p>',
+    "Fictiva Group is fictional. All three projects are in the live demo.", 10))
+
+P.append(page("", head("10 · The result", "63 AI projects. <em>19</em> worth keeping.",
+                       "All 63 Fictiva projects through the nine questions.<br>You can run it yourself.")
     + hero(f"{pct(LO / SPEND)}–{pct(HI / SPEND)}&nbsp;%", "of AI spend freed for better projects.", "wide")
     + support((str(DUPES), "projects built the same thing more than once"),
               (str(len(E)), f"AI features hidden in licensed tools,<br>{UNREVIEWED} switched on by an update"))
     + f'<div class="grow"></div><div class="chart">{bar([(b, BUCKETS[b]) for b in COLORS], len(A))}</div>'
     + '<p class="legend"><b>Build</b> keep and invest · <b>Consolidate</b> merge or buy one licence<br>'
       '<b>Rework</b> fix the data or drop the AI · <b>Stop</b> end it or govern it</p>',
-    "Fictiva Group is fictional. Data, rules and a live demo are open source.", 9))
+    "Fictiva Group is fictional. Data, rules and a live demo are open source.", 11))
 
-P.append(page("blue", head("09 · What makes it work", "People make the <em>value.</em>",
+P.append(page("blue", head("11 · What makes it work", "People make the <em>value.</em>",
                            "The nine questions decide which AI gets built.<br>Whether it pays off depends on the people using it.") + """
   <ol class="moves">
     <li><b>Train people before they get the tool.</b><br>Five hours turn most people into regular users.<br>Include where AI gets things wrong.</li>
@@ -182,7 +226,7 @@ P.append(page("blue", head("09 · What makes it work", "People make the <em>valu
     <li><b>Count, don't ask.</b><br>After 8&nbsp;weeks: who really uses it?<br>After 3–12&nbsp;months: did it pay off?</li>
   </ol>
   <p class="punch">A tool nobody learned to use is a cost.<br>Trained people turn it into value.</p>
-""", "BCG 2025 · EU AI Act Article 4 (AI literacy)", 10))
+""", "BCG 2025 · EU AI Act Article 4 (AI literacy)", 12))
 
 P.append(page("", head("In one page", "Five things to <em>remember.</em>") + """
   <ol class="takeaways">
@@ -194,12 +238,12 @@ P.append(page("", head("In one page", "Five things to <em>remember.</em>") + """
   </ol>
   <div class="grow"></div>
   <a class="cta" href="https://github.com/ducnguyen2211-a11y/ai-portfolio-cockpit"><div><b>Try the test case live</b><span>github.com/ducnguyen2211-a11y/ai-portfolio-cockpit</span></div><p>→</p></a>
-""", "", 11))
+""", "", 13))
 
 P.append(page("refs", '<p class="pill">Sources</p><h3>Where the numbers come from</h3><ol>'
               + "".join(f"<li>{t}. <span>{u}</span></li>" for t, u in SOURCES) + "</ol>"
               '<p class="fine">Forecasts and surveys use different samples and definitions. They show direction, not '
-              'exact counts. EU AI Act points are simplified and not legal advice. Fictiva Group is fictional.</p>', "", 12))
+              'exact counts. EU AI Act points are simplified and not legal advice. Fictiva Group is fictional.</p>', "", 14))
 
 CSS = (ROOT / "paper" / "paper.css").read_text(encoding="utf-8")
 FONT = ('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
