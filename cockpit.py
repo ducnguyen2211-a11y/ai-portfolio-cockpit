@@ -14,11 +14,11 @@ DATA = Path(__file__).parent / "data" / "initiatives.csv"
 
 # --- Step 1: Does this even need AI? -----------------------------------------
 NEEDS_AI = {
-    "reporting": "No AI: structured data needs a BI report, not an LLM",
-    "rules_mostly": "Partly: rules first, LLM only for the leftovers (cascade)",
-    "language": "Yes: free text must be understood or generated (LLM)",
-    "prediction": "Yes, but classic ML: predicting from historical data",
-    "commodity": "Yes, but don't build it: mature products exist",
+    "reporting": "No. The numbers are already in a table. A report does the job.",
+    "rules_mostly": "Partly. Simple rules handle most cases, AI only the rest.",
+    "language": "Yes. Reading or writing free text needs a language model.",
+    "prediction": "Yes, but classic machine learning, not a chatbot.",
+    "commodity": "Yes, but don't build it. Good products already exist.",
 }
 AI_FUNCTION = {  # which AI technique fits, by capability (fallback: by task profile)
     "customer_chatbot": "RAG (answers grounded in help articles) + evaluation set as launch gate",
@@ -41,11 +41,11 @@ AI_FUNCTION = {  # which AI technique fits, by capability (fallback: by task pro
 
 # --- Step 2: Risk under the EU AI Act (simplified, not legal advice) ----------
 AI_ACT = {
-    "emotion_workplace": ("Prohibited", "Emotion recognition at the workplace is banned (Art. 5 EU AI Act)"),
-    "hr_employment": ("High", "Recruiting and worker management are high-risk (Annex III)"),
-    "credit": ("High", "Creditworthiness assessment is high-risk (Annex III)"),
-    "customer_facing": ("Limited", "Transparency duty: users must know they deal with AI"),
-    "internal_low": ("Minimal", "No specific obligations beyond AI literacy"),
+    "emotion_workplace": ("Prohibited", "Reading employees' emotions at work is banned (Art. 5)"),
+    "hr_employment": ("High", "AI that helps decide about applicants or staff is high-risk (Annex III)"),
+    "credit": ("High", "AI that helps decide about loans is high-risk (Annex III)"),
+    "customer_facing": ("Limited", "Customers must be told they are talking to AI"),
+    "internal_low": ("Minimal", "No special duties. Staff need basic AI training"),
 }
 
 # Capabilities where several divisions should share one component instead of building their own.
@@ -95,31 +95,31 @@ def assess(i: dict, lead: str | None = None) -> dict:
     adopt = adoption(i)
 
     if risk in ("Prohibited", "High"):
-        decision, why = "Red line", (f"{risk_reason}. Decisions about people need full compliance, explainability "
-                                     "and human control. Redesign as assist-only or stop.")
+        decision, why = "Red line", (f"{risk_reason}. Only allowed with strict checks and a human who decides. "
+                                     "Change it so AI only assists, or stop.")
     elif i["task_profile"] == "reporting":
-        decision, why = "No AI needed", "The data is already structured. Improve the existing BI report instead."
+        decision, why = "No AI needed", "The numbers are already in a table. Improve the existing report instead."
     elif i["task_profile"] == "commodity":
-        decision, why = "Buy", "Commodity capability. Use one group-wide licensed product instead of building."
+        decision, why = "Buy", "Standard tools already do this. Use the group licence instead of building."
     elif adopt is not None and adopt < ADOPTION_FLOOR and i["value_measured"] != "yes":
-        decision, why = "Stop (zombie)", (f"Only {adopt:.0%} of target users use it and no value is measured. "
-                                          "Free the budget.")
+        decision, why = "Stop (zombie)", (f"Only {adopt:.0%} of the intended users use it, and nobody can show a benefit. "
+                                          "Stop and free the budget.")
     elif vs <= 2 and i["value_eur_month"] < 2 * i["monthly_cost_eur"]:
-        decision, why = "Deprioritize", "Expected value barely covers run costs. Not worth building or merging."
+        decision, why = "Deprioritize", "It would cost about as much as it brings. Not worth it."
     elif lead and lead != i["id"]:
-        decision, why = "Merge", (f"{SHARED_COMPONENT[i['capability']]} exists ({lead}). "
-                                  "Reuse it and keep only brand-specific content and tone.")
+        decision, why = "Merge", (f"Another team already builds the {SHARED_COMPONENT[i['capability']]}. "
+                                  "Use it and keep only your own content and tone.")
     elif data <= 2:
-        decision, why = "Fix data first", "Data readiness is too low. An AI on bad data fails confidently."
+        decision, why = "Fix data first", "The data is not ready. AI on bad data gives wrong answers that sound right."
     elif i["status"] == "Idea" and vs >= 4:
-        decision, why = "Strategic bet", "High potential, unproven. Run a time-boxed pilot with kill criteria."
+        decision, why = "Strategic bet", "Could be big, but unproven. Run a short pilot with a fixed stop date."
     elif vs <= 2:
-        decision, why = "Deprioritize", "Expected value too low to justify build and run costs."
+        decision, why = "Deprioritize", "The benefit is too small for what it costs."
     elif lead == i["id"]:
-        decision, why = "Scale (shared component)", (f"Best candidate to become the {SHARED_COMPONENT[i['capability']]} "
-                                                     "for all divisions.")
+        decision, why = "Scale (shared component)", (f"The best of its kind. Turn it into the {SHARED_COMPONENT[i['capability']]} "
+                                                     "for every division.")
     else:
-        decision, why = "Go", "Clear value, ready data, acceptable risk."
+        decision, why = "Go", "Clear benefit, good data, low risk. Build it."
 
     return {
         "decision": decision,
@@ -186,25 +186,25 @@ def assess_embedded(e: dict) -> dict:
     default = DEFAULT_TOOL.get(e["capability"])
 
     if risk in ("Prohibited", "High"):
-        decision, why = "Disable", (f"{risk_reason}. You are the deployer even if the vendor built it. "
-                                    "Off until a conformity and oversight review is done.")
+        decision, why = "Disable", (f"{risk_reason}. We are responsible, even though the vendor built it. "
+                                    "Keep it off until it has been checked.")
     elif e["reviewed"] != "yes" and (e["trains_on_data"] != "no" or e["eu_data"] != "yes"):
-        gaps = [g for g, bad in (("training on your data", e["trains_on_data"] != "no"),
-                                 ("EU data processing", e["eu_data"] != "yes")) if bad]
-        decision, why = "Disable", f"Switched on without review. Off until {' and '.join(gaps)} are clarified."
+        gaps = [g for g, bad in (("training on our data", e["trains_on_data"] != "no"),
+                                 ("data staying in the EU", e["eu_data"] != "yes")) if bad]
+        decision, why = "Disable", f"Switched on without a check. Keep it off until {' and '.join(gaps)} are clear."
     elif default and default != e["tool"]:
-        decision, why = "Replace", (f"Task spans several tools. The {GROUP_PLATFORM} covers it across all of them."
+        decision, why = "Replace", (f"This task spans several tools. The {GROUP_PLATFORM} covers all of them."
                                     if default == GROUP_PLATFORM else
-                                    f"{default} is the group default for this capability. Avoid paying twice.")
+                                    f"The group already uses {default} for this. Don't pay twice.")
     elif e["monthly_cost_eur"] and e["status"] != "Pilot" and adopt is not None and adopt < ADOPTION_FLOOR:
-        decision, why = "Disable", (f"Only {adopt:.0%} of licensed users use it at €{e['monthly_cost_eur']:,}/month. "
-                                    f"Cancel at renewal ({e['renewal']}).")
+        decision, why = "Disable", (f"Only {adopt:.0%} of the people who have it use it, at €{e['monthly_cost_eur']:,} a month. "
+                                    f"Cancel when the contract renews ({e['renewal']}).")
     elif e["status"] == "Pilot" or not e["active_users"]:
-        decision, why = "Pilot", f"No proven use yet. Agree a metric and decide before renewal ({e['renewal']})."
+        decision, why = "Pilot", f"Nobody has shown a benefit yet. Agree how to measure it and decide before renewal ({e['renewal']})."
     elif e["data_in_tool"] == "yes":
-        decision, why = "Activate", "Data and workflow live in this tool, so its own AI has the best context."
+        decision, why = "Activate", "The work and its data are in this tool, so its own AI knows the most."
     else:
-        decision, why = "Pilot", "Useful, but the data lives elsewhere. Test against the group platform first."
+        decision, why = "Pilot", "Useful, but the data is elsewhere. Compare it with the group platform first."
 
     return {"decision": decision, "reason": why, "ai_act": risk, "adoption": adopt,
             "cost_per_active_user": e["monthly_cost_eur"] / e["active_users"] if e["active_users"] else None,
