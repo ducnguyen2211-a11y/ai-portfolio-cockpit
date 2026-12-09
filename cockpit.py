@@ -337,33 +337,45 @@ ACTIONS = ["Approve pilot", "Redirect", "Needs info", "Reject"]
 EXPECTED_ACTION = {"Go": "Approve pilot", "Scale (shared component)": "Approve pilot", "Strategic bet": "Approve pilot",
                    "Merge": "Redirect", "Buy": "Redirect", "No AI needed": "Redirect", "Fix data first": "Needs info",
                    "Deprioritize": "Reject", "Stop (zombie)": "Reject", "Red line": "Reject"}
-VALUE_LEVEL = {1: 1_000, 2: 3_000, 3: 10_000, 4: 25_000, 5: 60_000}  # rules only need the order of magnitude
+VALUE_LEVEL = {1: 1_000, 2: 3_000, 3: 10_000, 4: 25_000}  # by how many people have the problem; rules need only the order
 
 
 def load_requests() -> list[dict]:
     with REQUESTS.open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     for r in rows:
-        for k in ("reach", "gain", "cost", "data"):
-            r[k] = int(r[k])
+        r["reach"] = int(r["reach"])
     return rows
 
 
-def assess_request(req: dict, portfolio: list[dict], leads: dict[str, str]) -> dict:
-    """Pre-assessment for the reviewer: the rule outcome, what is missing, and the action the rules suggest."""
-    hit = next(iter(ask_register(req["name"], portfolio, [])), None)   # capability = closest own project
+def infer_facts(name: str, portfolio: list[dict]) -> dict:
+    """The divisions describe a problem. The facts the rules need come from the most similar projects in the
+    register; the reviewer can correct them."""
+    hit = next(iter(ask_register(name, portfolio, [])), None)
     cap = hit["capability"] if hit else "other"
-    idea = {"id": req["id"], "name": req["name"], "capability": cap,
-            "task_profile": "commodity" if cap == "meeting_assistant" else req["today"],
-            "risk_domain": req["wrong"], "status": "Idea", "monthly_cost_eur": req["cost"],
-            "value_eur_month": VALUE_LEVEL[req["reach"] + req["gain"]], "value_measured": "no",
-            "target_users": 0, "active_users": 0, "data_readiness": req["data"]}
-    r = {**idea, **assess(idea, leads.get(cap))}
+    same = [p for p in portfolio if p["capability"] == cap] if hit else []
+    if not same:
+        return {"capability": cap, "task_profile": "language", "risk_domain": "internal_low", "data_readiness": 3,
+                "monthly_cost_eur": 2_000}
+    common = lambda k: max({p[k] for p in same}, key=lambda v: sum(p[k] == v for p in same))
+    return {"capability": cap, "task_profile": common("task_profile"), "risk_domain": common("risk_domain"),
+            "data_readiness": sorted(p["data_readiness"] for p in same)[len(same) // 2],
+            "monthly_cost_eur": sorted(p["monthly_cost_eur"] for p in same)[len(same) // 2]}
+
+
+def assess_request(req: dict, portfolio: list[dict], leads: dict[str, str], facts: dict | None = None) -> dict:
+    """Pre-assessment for the reviewer: inferred facts, the rule outcome, what is missing, the suggested action."""
+    f = facts or infer_facts(req["name"], portfolio)
+    idea = {"id": req["id"], "name": req["name"], "status": "Idea", "value_eur_month": VALUE_LEVEL[req["reach"]],
+            "value_measured": "no", "target_users": 0, "active_users": 0, **f}
+    if idea["capability"] == "meeting_assistant":
+        idea["task_profile"] = "commodity"
+    r = {**idea, **assess(idea, leads.get(idea["capability"]))}
     missing = [k for k in ("metric", "baseline") if not req.get(k, "").strip()]
     expected = EXPECTED_ACTION[r["decision"]]
     if missing and expected == "Approve pilot":
         expected = "Needs info"
-    return {**r, "missing": missing, "expected_action": expected}
+    return {**r, "facts": f, "missing": missing, "expected_action": expected}
 
 
 if __name__ == "__main__":  # self-check

@@ -8,7 +8,7 @@ import streamlit as st
 
 from cockpit import (AI_ACT, COST_FREED, NEEDS_AI, SCENARIOS, SHARED_COMPONENT, assess, assess_portfolio,
                      DEFAULT_TOOL, EMBEDDED_DECISIONS, GROUP_PLATFORM, ask_register, find_leads, freed as freed_by,
-                     load, load_embedded, roadmap, ACTIONS, assess_request, load_requests)
+                     load, load_embedded, roadmap, ACTIONS, assess_request, infer_facts, load_requests)
 
 BUCKET = {
     "Scale (shared component)": "Build", "Go": "Build", "Strategic bet": "Build",
@@ -255,7 +255,7 @@ records = df.to_dict("records")
 STATUS_OF = {"Approve pilot": "Approved", "Redirect": "Redirected", "Needs info": "Needs info", "Reject": "Rejected"}
 with tab_review:
     reqs = st.session_state.requests
-    pre = {r["id"]: assess_request(r, records, leads) for r in reqs}
+    pre = {r["id"]: assess_request(r, records, leads, r.get("facts")) for r in reqs}
     open_ids = [r["id"] for r in reqs if r["status"] in ("New", "Needs info")]
     st.markdown(f"Requests from the divisions. The rules suggest, you decide. **{len(open_ids)} open.**")
     st.dataframe(pd.DataFrame([{
@@ -269,7 +269,26 @@ with tab_review:
     if open_ids:
         by_id = {r["id"]: r for r in reqs}
         rid = st.selectbox("Open a request", open_ids, format_func=lambda i: f"{i} · {by_id[i]['name']}")
-        req, r = by_id[rid], pre[rid]
+        req = by_id[rid]
+        f0 = req.get("facts") or infer_facts(req["name"], records)
+        task_label = {"reporting": "Explains numbers from reports", "rules_mostly": "Reads standard documents",
+                      "language": "Reads or writes free text", "prediction": "Predicts numbers",
+                      "commodity": "Everyday office work"}
+        risk_label = {"internal_low": "Only our own team", "customer_facing": "Customers",
+                      "hr_employment": "Applicants or staff", "credit": "Loan or payment decisions",
+                      "emotion_workplace": "Employees' emotions"}
+        with st.expander("Facts the rules used, taken from similar projects. Correct them if needed."):
+            c = st.columns(3)
+            f = {**f0,
+                 "task_profile": c[0].selectbox("The work", list(task_label), list(task_label).index(f0["task_profile"]),
+                                                format_func=task_label.get, key=f"task_{rid}"),
+                 "risk_domain": c[1].selectbox("Who is affected", list(risk_label), list(risk_label).index(f0["risk_domain"]),
+                                               format_func=risk_label.get, key=f"risk_{rid}"),
+                 "data_readiness": c[2].select_slider("Data quality", [1, 2, 3, 4, 5], f0["data_readiness"],
+                                                      key=f"data_{rid}")}
+        if f != f0:
+            req["facts"] = f
+        r = assess_request(req, records, leads, f)
         bucket, label = BUCKET[r["decision"]], LABEL[r["decision"]]
         st.html(f'<div class="verdict"><span class="tag"><span class="dot" style="background:{COLOR_OF[bucket]}"></span>'
                 f'Rules suggest</span><h2>{label}</h2><p>{r["reason"]}</p></div>')
@@ -327,36 +346,12 @@ with tab_request:
         name = st.text_input("What problem do you want to solve?",
                              placeholder="e.g. our sales team spends an hour a day sorting customer emails")
         c = st.columns(2, gap="large")
-        division = c[0].selectbox("Which division has the problem?", sorted(df.division.unique()))
+        division = c[0].selectbox("Which division?", sorted(df.division.unique()))
+        reach_opts = {"A few people": 1, "One team": 2, "A whole department": 3, "Customers or several departments": 4}
+        reach = c[1].selectbox("Who has the problem?", list(reach_opts), index=1)
+        baseline = c[0].text_input("How big is it today?", placeholder="e.g. about 25 hours a week",
+                                   help="The starting point. Without it, nobody can prove the benefit later.")
         metric = c[1].text_input("How will you know it worked?", placeholder="e.g. hours spent on sorting per week")
-        baseline = st.text_input("How big is it today?", placeholder="e.g. about 25 hours a week across the team",
-                                 help="The starting point. Without it, nobody can prove the benefit later.")
-        c = st.columns(2, gap="large")
-        today_opts = {"Someone reads reports and explains the numbers": "reporting",
-                      "Someone types data from documents into a system": "rules_mostly",
-                      "Someone reads or writes a lot of text": "language",
-                      "Someone estimates numbers from experience": "prediction",
-                      "It's everyday office work that everyone does": "commodity"}
-        today = c[0].radio("How is it done today?", list(today_opts))
-        wrong_opts = {"Someone on our team notices and fixes it": "internal_low",
-                      "A customer gets a wrong answer": "customer_facing",
-                      "Someone may not get a job or a promotion": "hr_employment",
-                      "Someone may not get a loan or a payment plan": "credit",
-                      "It judges how employees feel": "emotion_workplace"}
-        wrong = c[1].radio("What happens if the AI gets it wrong?", list(wrong_opts))
-        c = st.columns(2, gap="large")
-        reach_opts = {"A few people, now and then": 1, "One team, every week": 2,
-                      "A whole department, every day": 3, "Customers or several departments": 4}
-        reach = c[0].selectbox("Who has the problem, and how often?", list(reach_opts), index=1)
-        gain_opts = {"It saves time": 0, "It means fewer mistakes": 0, "It brings revenue or cuts costs": 1}
-        gain = c[1].selectbox("What changes when it's solved?", list(gain_opts),
-                              help="Saved time only counts if it goes into other work.")
-        c = st.columns(2, gap="large")
-        cost_opts = {"Switch on a feature in a tool we already pay for": 500, "Buy a ready-made tool": 2_000,
-                     "Build it with IT or a partner": 8_000}
-        cost = c[0].selectbox("How would you get it?", list(cost_opts), index=1)
-        data_opts = {"Clean and easy to get": 4, "There, but messy": 2, "Missing or locked away": 1}
-        data = c[1].selectbox("Is the data there?", list(data_opts))
         if st.form_submit_button("Send request", type="primary"):
             if not name.strip():
                 st.error("Describe the problem first.")
@@ -364,9 +359,8 @@ with tab_request:
                 rid = f"R-{len(st.session_state.requests) + 10:03d}"
                 st.session_state.requests.append({
                     "id": rid, "submitted": dt.date.today().isoformat(), "name": name.strip(), "division": division,
-                    "metric": metric.strip(), "baseline": baseline.strip(), "today": today_opts[today],
-                    "wrong": wrong_opts[wrong], "reach": reach_opts[reach], "gain": gain_opts[gain],
-                    "cost": cost_opts[cost], "data": data_opts[data], "status": "New", "note": "", "mine": True})
+                    "metric": metric.strip(), "baseline": baseline.strip(), "reach": reach_opts[reach],
+                    "status": "New", "note": "", "mine": True})
                 st.session_state.sent = rid
                 st.rerun()
 

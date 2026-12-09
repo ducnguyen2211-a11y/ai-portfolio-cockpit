@@ -62,8 +62,8 @@ The demo has two roles. Divisions send requests, the central AI team reviews the
 
 | View | Question it answers |
 |---|---|
-| **Review queue** | For the central AI team: incoming requests with a pre-assessment (the rule outcome, EU AI Act risk, similar projects, missing facts). The rules suggest, a person decides. Overruling the rules needs a reason, and those reasons show where the rules need work |
-| **New request** | For the divisions. First: does it already exist? Ask the register in plain language (the retrieval step of a RAG design). Then the request itself. It asks about the problem, not the solution: how it is done today, how big it is today, who has it, what changes when it is solved and what happens if the AI is wrong. The division sees its status and the reply, not the rule outcome, so nobody tunes the answers until the form says "Build" |
+| **Review queue** | For the central AI team: incoming requests with a pre-assessment (the rule outcome, EU AI Act risk, similar projects, missing facts). The reviewer can correct the facts the rules used. The rules suggest, a person decides. Overruling the rules needs a reason, and those reasons show where the rules need work |
+| **New request** | For the divisions. First: does it already exist? Ask the register in plain language (the retrieval step of a RAG design). Then the request itself: five plain fields about the problem (what it is, which division, who has it, how big it is today, how you will know it worked). No AI vocabulary. The facts the rules need, such as the kind of work, the EU AI Act risk and data quality, are taken from the most similar projects in the register, and the reviewer corrects them if needed. The division sees its status and the reply, not the rule outcome, so nobody tunes the answers until the form says "Build" |
 | **Portfolio** | What exists, what does it cost, and what should happen with each project? |
 | **Duplicates** | Which capabilities are built more than once, and which project should become the shared one? |
 | **AI in SAP, Microsoft & co.** | Which AI features came with licensed tools, what do they cost, and which should stay on? |
