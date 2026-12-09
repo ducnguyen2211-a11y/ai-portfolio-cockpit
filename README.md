@@ -94,6 +94,22 @@ active user next to them, so the decision is ready before the negotiation starts
 In the demo, tools appear as categories (CRM Suite, Service Platform, ERP Suite) rather than product names, so that
 invented costs and usage numbers are not attributed to real vendors.
 
+### Evidence: embedded AI is the rule, not the exception
+
+| Finding | Source |
+|---|---|
+| An average company runs 305 SaaS apps. App counts stay flat, but spend rose nearly 8 % in 2025, driven by new pricing mechanics and AI features | Zylo, SaaS Management Index 2026 |
+| More than 80 % of software vendors expected to embed GenAI in their enterprise apps by 2026, up from under 1–5 % in 2023 (another Gartner publication says more than 70 %). Mostly user experience: summarizing documents and meetings, answering questions | Gartner, via Accounting Today and Gartner Digital Markets |
+| 40 % of enterprise apps expected to feature task-specific AI agents by end of 2026, up from under 5 % in 2025 | Gartner, August 2025 |
+| Agentic automation expected to enhance more than 40 % of enterprise applications by 2027 | IDC FutureScape 2026 |
+| Vendors cite new GenAI features as a main reason for price increases. CIOs set aside about 9 % of IT budgets for price increases on existing software | Gartner, 2024–2025 |
+| Vendors bundle AI and charge premiums for features that often go unused. Procurement should unbundle embedded AI instead of treating it as a routine renewal | Gartner, Runaway AI Costs, 2026 |
+| SaaS inflation of 8.7 % in 2025, partly through re-bundling and usage-based pricing | Vertice, SaaS Inflation Index |
+| Deployers of high-risk AI must assign human oversight, monitor operation, keep logs and inform workers before use at the workplace, regardless of who built the system | EU AI Act, Article 26 |
+| Policies for AI risks from third-party software and data, with contingency processes for high-risk third-party AI | NIST AI RMF, GOVERN 6 · ISO/IEC 42001, B.10.3 Suppliers |
+
+Most figures above are forecasts or vendor-run surveys. They show the direction, not a precise count.
+
 ## How the recommendation works
 
 Each initiative runs through an ordered rule ladder. The first rule that matches decides.
@@ -245,6 +261,15 @@ docs/operating-model.md How to run this in a real company
 - METR (2025): [Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)
 - Humlum & Vestergaard (2025): [Large Language Models, Small Labor Market Effects](https://bfi.uchicago.edu/working-paper/large-language-models-small-labor-market-effects/)
 - Acemoglu (2024): [The Simple Macroeconomics of AI](https://www.nber.org/papers/w32487)
+- Zylo (2026): [SaaS Management Index 2026](https://zylo.com/news/2026-saas-management-index)
+- Gartner via Accounting Today (2024): [80 % of software vendors to offer GenAI by 2026](https://accountingtoday.com/news/80-of-software-vendors-to-offer-gen-ai-by-2026-up-from-1-last-year-says-gartner-poll) · [Gartner Digital Markets: 4 AI Software Trends](https://gcom.pdo.aws.gartner.com/en/digital-markets/insights/ai-software-trends)
+- Gartner (2025): [40 % of enterprise apps will feature task-specific AI agents by 2026](https://www.gartner.com/en/newsroom/press-releases/2025-08-26-gartner-predicts-40-percent-of-enterprise-apps-will-feature-task-specific-ai-agents-by-2026-up-from-less-than-5-percent-in-2025)
+- IDC (2025): [FutureScape 2026: moving into the agentic future](https://www.idc.com/resource-center/blog/futurescape-2026-moving-into-the-agentic-future/)
+- Gartner (2024): [SaaS price increases and GenAI](https://www.gartner.com/en/documents/5431963) · CIO Dive: [CIOs reserve 9 % of budgets for price increases](https://www.ciodive.com/news/tech-budget-growth-price-hikes-gartner-spending-forecast/737895/)
+- Gartner (2026): [Runaway AI Costs](https://www.gartner.com/en/documents/8034533)
+- Vertice: [SaaS inflation rate](https://www.vertice.one/insights/saas-inflation-rate)
+- EU AI Act: [Article 26, obligations of deployers of high-risk AI systems](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-26)
+- NIST: [AI RMF Core, GOVERN 6](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/) · [NIST AI RMF to ISO/IEC 42001 crosswalk](https://airc.nist.gov/docs/NIST_AI_RMF_to_ISO_IEC_42001_Crosswalk.pdf)
 - David (1990): [The Dynamo and the Computer](https://ideas.repec.org/p/cla/levarc/115.html)
 - Brynjolfsson, Rock & Syverson (2021): [The Productivity J-Curve](https://www.nber.org/papers/w25148)
 

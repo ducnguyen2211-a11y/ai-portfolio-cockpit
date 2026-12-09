@@ -95,6 +95,10 @@ Vendor AI arrives through updates, not through intake. Three routines catch it:
 | New feature on by default: stays off until data terms (training on company data, EU processing) and EU AI Act class are checked | Hub governance role | Per release |
 | Renewal review: adoption, cost per active user, overlap with other tools and the group platform | Application owner and procurement | 3 months before each renewal |
 
+For high-risk features, buying instead of building does not move the responsibility. Under Article 26 of the EU AI Act
+the company as deployer assigns human oversight, monitors operation, keeps logs and informs workers before use at the
+workplace. An applicant ranking inside the HR suite is the company's high-risk system, not the vendor's.
+
 One default per capability, set by the hub: cross-tool tasks (knowledge search, customer agents) on the group platform,
 tool-specific tasks (ticket summaries, invoice matching) in the tool where the data lives.
 
