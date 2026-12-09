@@ -415,11 +415,13 @@ first 90 days are an amnesty: whoever reports is not stopped for it.""")
     buy = df[(df.decision == "Buy") & (df.id != "G06")]
     cop = em_all.set_index("id").loc["E01"]
     idle = cop.licensed_users - cop.active_users
-    st.markdown(f"""The {g["name"]} is still an idea. The case for the board is not "30 % more productivity". It is:
+    st.markdown(f"""The group assistant is {cop.feature}, now in phase 1 with {cop.licensed_users:,} seats.
+The case for the board is not "30 % more productivity". It is:
 
 - **Lower risk.** People already use public chatbots, often with company data. A safe assistant replaces that; a ban would not.
 - **One contract instead of many.** It replaces {len(buy)} tools that divisions bought on their own, worth €{buy.monthly_cost_eur.sum():,.0f} a month.
-- **Proof before scale.** The €{g.value_eur_month:,.0f} a month is an estimate. After six months, three use cases must show measured results.
+- **Proof before scale.** The €{g.value_eur_month:,.0f} a month is an estimate. Phase 2, a basic seat for all 40,000 employees,
+  starts only once three use cases show measured results.
 
 For employees it is "a chatbot with our data and without a bad conscience". Access comes after a five-hour course,
 every department gets its five best tasks as ready-made templates, and usage data is never used to rate people,

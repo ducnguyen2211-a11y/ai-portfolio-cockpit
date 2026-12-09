@@ -1,5 +1,5 @@
 id,feature,tool,capability,pricing,status,reviewed,trains_on_data,eu_data,data_in_tool,risk_domain,licensed_users,active_users,monthly_cost_eur,renewal,description
-E01,Office Copilot,Office Suite,writing_assist,Per-user add-on,Enabled,yes,no,yes,yes,internal_low,4000,2600,24000,2027-09,"Drafts emails, documents and slides; chosen as the group AI assistant"
+E01,Office Copilot,Office Suite,writing_assist,Per-user add-on,Enabled,yes,no,yes,yes,internal_low,4000,2600,24000,2027-09,"Drafts emails, documents and slides. This is the group AI assistant (G06), phase 1 of the rollout"
 E02,Meeting Recap,Office Suite,meeting_summary,Bundled in tier,Enabled,yes,no,yes,yes,internal_low,4000,2100,0,2027-09,"Summaries and action items for video meetings"
 E03,Workspace Writer,Team Workspace,writing_assist,Per-user add-on,Enabled,yes,no,yes,no,internal_low,1200,180,9600,2027-03,"Writing help inside the team wiki"
 E04,Workspace Q&A,Team Workspace,knowledge_search,Bundled in tier,On by default,no,unknown,unknown,no,internal_low,1200,0,0,2027-03,"Answers questions from wiki pages and connected drives; switched on with the last update"

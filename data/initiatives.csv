@@ -57,7 +57,7 @@ G02,Group Invoice Capture,Corporate,Group Finance,document_extraction,rules_most
 G03,Contract Clause Review,Corporate,Group Legal,contract_review,language,internal_low,Pilot,Vendor C,2500,22000,yes,35,28,3,"Flags risky clauses against the legal playbook; lawyers decide"
 G04,IT Helpdesk Bot,Corporate,Group IT,helpdesk_bot,rules_mostly,internal_low,Live,Vendor B,2100,16000,yes,12000,6500,4,"Solves password resets and standard IT requests"
 G05,Enterprise Knowledge Search,Corporate,Group IT,knowledge_search,language,internal_low,Pilot,Vendor A,4200,30000,no,40000,9800,2,"Natural-language search across wiki, intranet and shared drives"
-G06,Group AI Assistant,Corporate,Group IT,general_assistant,commodity,internal_low,Idea,Vendor F,0,60000,no,40000,0,5,"Enterprise AI assistant license as a safe alternative to public tools"
+G06,Group AI Assistant,Corporate,Group IT,general_assistant,commodity,internal_low,Pilot,Vendor F,0,60000,no,4000,2600,5,"Rollout of Office Copilot (E01) as the safe group assistant. Phase 1: 4,000 seats. Licence cost is booked under E01."
 G07,Board Report Commentary,Corporate,Group Finance,dashboard_summary,reporting,internal_low,Idea,Vendor D,0,500,no,15,0,5,"LLM-written commentary for the monthly board report"
 G08,HR Policy Chatbot,Corporate,Group HR,knowledge_search,language,internal_low,Live,Vendor D,1400,5000,no,40000,2600,3,"Answers employee questions about HR policies"
 G09,Expense Receipt Scanner,Corporate,Group Finance,document_extraction,rules_mostly,internal_low,Pilot,Vendor E,1600,9000,yes,40000,9000,4,"Reads travel expense receipts"
