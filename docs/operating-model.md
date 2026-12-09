@@ -85,11 +85,26 @@ Rules for counting value:
 - Output: decisions per initiative (continue, merge, stop, scale), with owners and dates
 - Stops are communicated openly as learning, not failure
 
+### Embedded AI in licensed tools
+
+Vendor AI arrives through updates, not through intake. Three routines catch it:
+
+| Routine | Owner | Frequency |
+|---|---|---|
+| Check release notes of the main vendors for new AI features | Application owner, reported to the hub | Quarterly |
+| New feature on by default: stays off until data terms (training on company data, EU processing) and EU AI Act class are checked | Hub governance role | Per release |
+| Renewal review: adoption, cost per active user, overlap with other tools and the group platform | Application owner and procurement | 3 months before each renewal |
+
+One default per capability, set by the hub: cross-tool tasks (knowledge search, customer agents) on the group platform,
+tool-specific tasks (ticket summaries, invoice matching) in the tool where the data lives.
+
 ## 5. The register: minimum fields
 
 | Field | Why |
 |---|---|
 | Name, division, brand, owner | Accountability |
+| Origin: own build, bought, embedded in a licensed tool | Embedded AI is the part nobody applied for |
+| Pricing model and renewal date (embedded and bought) | The renewal is the moment to decide |
 | Capability (from a fixed list) | Finds duplicates |
 | Task profile | Answers "does it need AI?" |
 | Risk domain | Drives EU AI Act classification |

@@ -167,6 +167,59 @@ def assess_portfolio(items: list[dict] | None = None) -> list[dict]:
     return [{**i, **assess(i, leads.get(i["capability"]))} for i in items]
 
 
+# --- Embedded AI: features that arrive inside licensed tools -------------------
+EMBEDDED = Path(__file__).parent / "data" / "embedded_ai.csv"
+GROUP_PLATFORM = "Group AI platform"
+# One default per capability. Cross-tool tasks belong on the group platform; the rest to the tool
+# where data and workflow live. Capabilities not listed have no competing tool.
+DEFAULT_TOOL = {
+    "writing_assist": "Office Suite", "meeting_summary": "Office Suite", "image_generation": "Creative Suite",
+    "knowledge_search": GROUP_PLATFORM, "customer_chatbot": GROUP_PLATFORM,
+}
+EMBEDDED_DECISIONS = ["Activate", "Pilot", "Replace", "Disable"]
+
+
+def assess_embedded(e: dict) -> dict:
+    """Decide one embedded AI feature: Activate, Pilot, Replace or Disable."""
+    risk, risk_reason = AI_ACT[e["risk_domain"]]
+    adopt = e["active_users"] / e["licensed_users"] if e["licensed_users"] else None
+    default = DEFAULT_TOOL.get(e["capability"])
+
+    if risk in ("Prohibited", "High"):
+        decision, why = "Disable", (f"{risk_reason}. You are the deployer even if the vendor built it. "
+                                    "Off until a conformity and oversight review is done.")
+    elif e["reviewed"] != "yes" and (e["trains_on_data"] != "no" or e["eu_data"] != "yes"):
+        gaps = [g for g, bad in (("training on your data", e["trains_on_data"] != "no"),
+                                 ("EU data processing", e["eu_data"] != "yes")) if bad]
+        decision, why = "Disable", f"Switched on without review. Off until {' and '.join(gaps)} are clarified."
+    elif default and default != e["tool"]:
+        decision, why = "Replace", (f"Task spans several tools. The {GROUP_PLATFORM} covers it across all of them."
+                                    if default == GROUP_PLATFORM else
+                                    f"{default} is the group default for this capability. Avoid paying twice.")
+    elif e["monthly_cost_eur"] and e["status"] != "Pilot" and adopt is not None and adopt < ADOPTION_FLOOR:
+        decision, why = "Disable", (f"Only {adopt:.0%} of licensed users use it at €{e['monthly_cost_eur']:,}/month. "
+                                    f"Cancel at renewal ({e['renewal']}).")
+    elif e["status"] == "Pilot" or not e["active_users"]:
+        decision, why = "Pilot", f"No proven use yet. Agree a metric and decide before renewal ({e['renewal']})."
+    elif e["data_in_tool"] == "yes":
+        decision, why = "Activate", "Data and workflow live in this tool, so its own AI has the best context."
+    else:
+        decision, why = "Pilot", "Useful, but the data lives elsewhere. Test against the group platform first."
+
+    return {"decision": decision, "reason": why, "ai_act": risk, "adoption": adopt,
+            "cost_per_active_user": e["monthly_cost_eur"] / e["active_users"] if e["active_users"] else None,
+            "cost_freed": e["monthly_cost_eur"] if decision in ("Replace", "Disable") else 0}
+
+
+def load_embedded() -> list[dict]:
+    with EMBEDDED.open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        for k in ("licensed_users", "active_users", "monthly_cost_eur"):
+            r[k] = int(r[k] or 0)
+    return [{**r, **assess_embedded(r)} for r in rows]
+
+
 if __name__ == "__main__":  # self-check
     p = {r["id"]: r for r in assess_portfolio()}
     assert len(p) == 63
@@ -186,4 +239,13 @@ if __name__ == "__main__":  # self-check
     print(f"freed/month: {lo:,.0f} | {base:,.0f} | {hi:,.0f}")
     from collections import Counter
     print(Counter(r["decision"] for r in p.values()).most_common())
+    e = {r["id"]: r for r in load_embedded()}
+    assert e["E13"]["decision"] == "Disable" and e["E13"]["ai_act"] == "High"   # candidate ranking
+    assert e["E04"]["decision"] == e["E18"]["decision"] == "Disable"          # on by default, unreviewed
+    assert e["E09"]["decision"] == "Replace" and e["E07"]["decision"] == "Replace"  # group platform
+    assert e["E03"]["decision"] == e["E16"]["decision"] == "Replace"          # second tool, same capability
+    assert e["E17"]["decision"] == e["E11"]["decision"] == "Disable"          # paid, under 20 % use
+    assert e["E19"]["decision"] == e["E20"]["decision"] == "Pilot"
+    assert e["E01"]["decision"] == e["E08"]["decision"] == e["E12"]["decision"] == "Activate"
+    print(Counter(r["decision"] for r in e.values()).most_common(), sum(r["cost_freed"] for r in e.values()))
     print("OK")

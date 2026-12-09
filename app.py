@@ -6,7 +6,8 @@ import pandas as pd
 import streamlit as st
 
 from cockpit import (AI_ACT, COST_FREED, NEEDS_AI, SCENARIOS, SHARED_COMPONENT, assess, assess_portfolio,
-                     find_leads, freed as freed_by, load)
+                     DEFAULT_TOOL, EMBEDDED_DECISIONS, GROUP_PLATFORM, find_leads, freed as freed_by,
+                     load, load_embedded)
 
 BUCKET = {
     "Scale (shared component)": "Build", "Go": "Build", "Strategic bet": "Build",
@@ -84,8 +85,8 @@ st.html('<p class="lede">Every division at Fictiva Group is building something w
         'The patterns reflect typical large-enterprise structures. EU AI Act classification is simplified '
         'and not legal advice.</p>')
 
-tab_overview, tab_dupes, tab_matrix, tab_check, tab_model = st.tabs(
-    ["Portfolio", "Duplicates", "Value matrix", "Idea check", "Operating model"])
+tab_overview, tab_dupes, tab_embedded, tab_matrix, tab_check, tab_model = st.tabs(
+    ["Portfolio", "Duplicates", "Embedded AI", "Value matrix", "Idea check", "Operating model"])
 
 # --- Portfolio -----------------------------------------------------------------
 with tab_overview:
@@ -147,6 +148,72 @@ with tab_dupes:
                          hide_index=True, use_container_width=True,
                          column_config={**MONEY, "id": "ID", "name": "Initiative", "division": "Division",
                                         "brand": "Brand", "vendor": "Vendor", "decision": "Decision"})
+
+# --- Embedded AI ---------------------------------------------------------------
+CAP_LABEL = {"writing_assist": "Writing help", "meeting_summary": "Meeting summaries",
+             "knowledge_search": "Knowledge search", "customer_chatbot": "Customer agent",
+             "image_generation": "Image generation", "sales_assist": "Sales emails", "ticket_summary": "Ticket summaries",
+             "ticket_routing": "Ticket routing", "erp_assistant": "ERP questions", "invoice_matching": "Invoice matching",
+             "cv_screening": "Applicant ranking", "hr_job_ads": "Job ads", "document_qa": "PDF questions",
+             "agent_builder": "Agent builder", "forecasting": "Revenue forecast"}
+with tab_embedded:
+    em = pd.DataFrame(load_embedded())
+    em["capability_label"] = em.capability.map(CAP_LABEL)
+    em_spend, em_freed = em.monthly_cost_eur.sum(), em.cost_freed.sum()
+    unreviewed = ((em.status == "On by default") & (em.reviewed != "yes")).sum()
+    st.markdown("SAP, ServiceNow, Salesforce, Adobe, Notion, Microsoft: every licensed tool now ships its own AI. "
+                "It arrives with an update, often switched on, with its cost hidden in the contract. "
+                "Nobody applied for it, so nobody registered it.")
+    k = st.columns(4)
+    k[0].metric("AI features in licensed tools", len(em), f"across {em.tool.nunique()} tools", delta_color="off", delta_arrow="off")
+    k[1].metric("Switched on without review", unreviewed, "came with an update", delta_color="off", delta_arrow="off")
+    k[2].metric("Embedded AI spend per month", f"€{em_spend:,.0f}", f"on top of €{spend:,.0f} for own initiatives",
+                delta_color="off", delta_arrow="off")
+    k[3].metric("Unused or duplicate per month", f"€{em_freed:,.0f}", f"{em_freed / em_spend:.0%} of embedded spend",
+                delta_color="normal", delta_arrow="off")
+
+    st.subheader("Who does what: capability by tool")
+    emb_color = alt.Color("decision:N", scale=alt.Scale(domain=EMBEDDED_DECISIONS, range=[COLORS[0], COLORS[2], COLORS[1], COLORS[3]]),
+                          legend=alt.Legend(title=None, orient="top", labelFontSize=13))
+    emb_shape = alt.Shape("decision:N", scale=alt.Scale(domain=EMBEDDED_DECISIONS, range=[SHAPES[0], SHAPES[2], SHAPES[1], SHAPES[3]]),
+                          legend=alt.Legend(title=None, orient="top"))
+    tools = sorted(em.tool.unique())
+    caps = em.groupby("capability_label").size().sort_values(ascending=False).index.tolist()
+    grid = (alt.Chart(em).mark_point(filled=True, size=420, opacity=0.95, stroke="white", strokeWidth=1.5)
+            .encode(x=alt.X("tool:N", title=None, sort=tools, axis=alt.Axis(orient="top", labelAngle=-30, labelPadding=6, grid=True, ticks=False, domain=False)),
+                    y=alt.Y("capability_label:N", title=None, sort=caps, axis=alt.Axis(grid=True, ticks=False, domain=False, labelPadding=8, labelLimit=240)),
+                    color=emb_color, shape=emb_shape,
+                    tooltip=["feature", "tool", "decision", "reason", "pricing",
+                             alt.Tooltip("monthly_cost_eur:Q", title="cost €/mo", format=",.0f"),
+                             alt.Tooltip("adoption:Q", title="adoption", format=".0%")]))
+    st.altair_chart(chart(grid.properties(height=520)), use_container_width=True)
+    st.markdown("**Rule of thumb:** embedded AI wins where data and workflow live in one tool, like ticket summaries in the "
+                "service platform. A central platform wins where the task spans tools, like knowledge search across wiki, "
+                "drives and CRM. One default per capability: "
+                + ", ".join(f"{CAP_LABEL[c].lower()} → {t}" for c, t in DEFAULT_TOOL.items()) + ".")
+
+    st.subheader("Register and renewal calendar")
+    st.caption("Sorted by contract renewal. The renewal date is the moment to cancel, renegotiate or consolidate.")
+    st.dataframe(em.sort_values("renewal")[["renewal", "tool", "feature", "pricing", "status", "monthly_cost_eur",
+                                            "adoption", "cost_per_active_user", "decision", "reason"]],
+                 hide_index=True, use_container_width=True, height=420,
+                 column_config={"renewal": "Renewal", "tool": "Tool", "feature": "AI feature", "pricing": "Pricing",
+                                "status": "Status", "decision": "Decision",
+                                "monthly_cost_eur": st.column_config.NumberColumn("Cost / mo (€)", format="localized"),
+                                "adoption": st.column_config.ProgressColumn("Adoption", min_value=0, max_value=1, format="percent"),
+                                "cost_per_active_user": st.column_config.NumberColumn("€ per active user", format="%.0f"),
+                                "reason": st.column_config.TextColumn("Why", width="large")})
+    with st.expander("How embedded AI is assessed"):
+        st.markdown(
+            "Rules are applied in order. The first match wins.\n\n"
+            "1. **Disable**: high-risk or prohibited under the EU AI Act. The company is the deployer, even if the vendor built it.\n"
+            "2. **Disable**: switched on without review while training on company data or EU processing is unclear\n"
+            f"3. **Replace**: another tool, or the {GROUP_PLATFORM}, is the default for this capability\n"
+            "4. **Disable**: paid, and under 20 % of licensed users use it. Cancel at renewal.\n"
+            "5. **Pilot**: no proven use yet. Agree a metric before the renewal date.\n"
+            "6. **Activate**: data and workflow live in this tool\n\n"
+            "Every quarter, release notes of the main vendors are checked. A new AI feature that is on by default "
+            "stays off until it has passed rules 1 and 2.")
 
 # --- Value matrix --------------------------------------------------------------
 with tab_matrix:

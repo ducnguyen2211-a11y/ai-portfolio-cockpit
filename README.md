@@ -34,12 +34,13 @@ The question is how to get transparency and focus **without** becoming the depar
 
 ## What the cockpit does
 
-The demo has five views:
+The demo has six views:
 
 | View | Question it answers |
 |---|---|
 | **Portfolio** | What exists, what does it cost, and what should happen with each initiative? |
 | **Duplicates** | Which capabilities are built more than once, and which initiative should become the shared component? |
+| **Embedded AI** | Which AI features came with licensed tools, what do they cost, and which should stay on? |
 | **Value matrix** | Where is value high and data ready, and where is money going into experiments with little return? |
 | **Idea check** | For a new idea: does it need AI at all, which technique fits, which EU AI Act class applies? |
 | **Operating model** | How do you run this in a group that cannot be centrally controlled? |
@@ -63,6 +64,35 @@ What the assessment found:
 - **4 red lines** under the EU AI Act: emotion analytics in meetings (prohibited, Art. 5), CV screening,
   credit decisions and driver performance scoring (high-risk, Annex III). These are not "stopped forever" but taken
   out of division-level development and into a governed process.
+
+## Embedded AI: the AI nobody applied for
+
+Own initiatives are only half the picture. SAP, ServiceNow, Salesforce, Adobe, Notion and Microsoft all ship AI inside
+their products now. It arrives with an update, is often switched on by default, and its cost sits in the license
+contract: a per-user add-on, usage credits, a more expensive tier, or "free for now".
+
+Fictiva has 20 such features across 9 tools, costing €77,000 per month on top of the €149,400 for its own initiatives.
+Three were switched on by an update without anyone reviewing them. €28,300 per month (37 %) goes to features that
+are barely used or that duplicate another tool.
+
+Each feature gets one of four decisions:
+
+| Decision | When |
+|---|---|
+| **Disable** | High-risk under the EU AI Act (the company is the deployer, even if the vendor built it), switched on without a data review, or paid and used by under 20 % of licensed users |
+| **Replace** | Another tool, or the group AI platform, is the default for this capability |
+| **Pilot** | No proven use yet. Agree a metric before the renewal date. |
+| **Activate** | Data and workflow live in this tool |
+
+**Rule of thumb: embedded AI wins where data and workflow live in one tool. A central platform wins where the task
+spans tools.** Ticket summaries belong in the service platform. Knowledge search across wiki, drives and CRM belongs on
+the group platform, not in six assistants that each search their own silo.
+
+The main lever is the **renewal date**. The cockpit sorts all features by contract renewal, with adoption and cost per
+active user next to them, so the decision is ready before the negotiation starts.
+
+In the demo, tools appear as categories (CRM Suite, Service Platform, ERP Suite) rather than product names, so that
+invented costs and usage numbers are not attributed to real vendors.
 
 ## How the recommendation works
 
@@ -194,9 +224,10 @@ python cockpit.py   # self-check of the decision rules
 ## Project structure
 
 ```
-app.py                  Streamlit demo (five views)
-cockpit.py              Assessment logic: rule ladder, AI technique, EU AI Act class, duplicate leads
+app.py                  Streamlit demo (six views)
+cockpit.py              Assessment logic: rule ladders for initiatives and embedded AI, EU AI Act class, duplicate leads
 data/initiatives.csv    63 fictional initiatives across 6 divisions
+data/embedded_ai.csv    20 fictional AI features inside licensed tools
 docs/operating-model.md How to run this in a real company
 .streamlit/config.toml  Theme
 ```
