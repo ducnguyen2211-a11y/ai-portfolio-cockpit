@@ -58,13 +58,12 @@ Same six facts, same nine questions. All three are in the demo.
 
 ## What the cockpit does
 
-The demo has seven views:
+The demo has six views:
 
 | View | Question it answers |
 |---|---|
 | **Portfolio** | What exists, what does it cost, and what should happen with each project? |
 | **Check your idea** | For a new idea: does it need AI at all, which technique fits, and what is its risk level under the EU AI Act? |
-| **CIO view** | Five board numbers with their quarterly trend, the decisions only the CIO can take, stages with gates, how divisions and countries report, and how to sell the group assistant |
 | **Duplicates** | Which capabilities are built more than once, and which project should become the shared one? |
 | **AI inside bought tools** | Which AI features came with licensed tools, what do they cost, and which should stay on? |
 | **Value vs data** | Where is value high and data ready, and where is money going into experiments with little return? |

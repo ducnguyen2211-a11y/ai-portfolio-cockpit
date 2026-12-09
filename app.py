@@ -58,10 +58,6 @@ th { font-weight: 600; }
 .verdict h2 { margin: .35rem 0 .4rem; padding: 0; font-size: 2rem; }
 .verdict p { max-width: 65ch; margin: 0; }
 .cluster-meta { color: #6e6e73; font-size: .875rem; margin: -.4rem 0 .75rem; }
-.stage { background: #f5f2ea; border-radius: 16px; padding: 1rem 1.1rem 1.1rem; height: 100%; }
-.stage b { display: block; font-size: 2rem; letter-spacing: -0.03em; line-height: 1.1; }
-.stage .st-name { font-weight: 600; margin: 0 0 .2rem; }
-.stage .gate { color: #6e6e73; font-size: .8125rem; margin: .6rem 0 0; text-wrap: pretty; }
 </style>""")
 
 
@@ -94,8 +90,8 @@ st.html('<p class="lede">Every division at Fictiva Group is building something w
         'The patterns reflect typical large-enterprise structures. EU AI Act classification is simplified '
         'and not legal advice.</p>')
 
-tab_overview, tab_check, tab_cio, tab_dupes, tab_embedded, tab_matrix, tab_model = st.tabs(
-    ["Portfolio", "Check your idea", "CIO view", "Duplicates", "AI inside bought tools", "Value vs data", "Operating model"])
+tab_overview, tab_check, tab_dupes, tab_embedded, tab_matrix, tab_model = st.tabs(
+    ["Portfolio", "Check your idea", "Duplicates", "AI inside bought tools", "Value vs data", "Operating model"])
 
 # --- Portfolio -----------------------------------------------------------------
 with tab_overview:
@@ -303,98 +299,6 @@ with tab_check:
                         f"- At least €{value * 0.5:,.0f} measured value per month after 3 months (half the estimate)\n"
                         "- For LLM features: at least 90 % pass rate on the evaluation set before launch\n"
                         "- Miss one and the pilot stops or is redesigned. No extension by default.")
-
-# --- CIO view -------------------------------------------------------------------
-with tab_cio:
-    em_all = pd.DataFrame(load_embedded())
-    hist = pd.read_csv("data/history.csv")
-    now = {"quarter": "Q4 2026", "initiatives": len(df), "spend_eur": spend,
-           "value_measured_share": (df.value_measured == "yes").mean(),
-           "open_red_lines": int((df.decision == "Red line").sum()), "embedded_found": len(em_all)}
-    hist = pd.concat([hist, pd.DataFrame([now])], ignore_index=True)
-    st.markdown("One page for the board: five numbers with their trend since the AI census started, and the list "
-                "of decisions that only the CIO can take. Earlier quarters are invented, like all Fictiva data.")
-    prev = hist.iloc[-2]
-    k = st.columns(5)
-    # delta_color: only measured value is good when it rises; red lines are bad; found counts are neutral
-    for col, (field, label, fmt, dfmt, dcolor) in zip(k, [
-            ("initiatives", "Own AI projects found", "{:,.0f}", "{:+,.0f}", "off"),
-            ("embedded_found", "AI features in bought tools", "{:,.0f}", "{:+,.0f}", "off"),
-            ("spend_eur", "AI spend per month", "€{:,.0f}", "{:+,.0f} €", "off"),
-            ("value_measured_share", "Value measured", "{:.0%}", "{:+.0f} pts", "normal"),
-            ("open_red_lines", "Open red lines", "{:,.0f}", "{:+,.0f}", "inverse")]):
-        delta = (now[field] - prev[field]) * (100 if field == "value_measured_share" else 1)
-        col.metric(label, fmt.format(now[field]), dfmt.format(delta) + " vs Q3",
-                   delta_color=dcolor, chart_data=hist[field].tolist(), chart_type="line", border=True)
-    st.caption("Rising counts are good news here: the census is still finding AI that was already running. "
-               "The number to watch is value measured. It decides budget.")
-
-    st.subheader("Needs my decision")
-    soon = em_all[(em_all.renewal <= "2027-03") & em_all.decision.isin(["Disable", "Replace"])]
-    stop = df[df.decision.isin(["Stop (zombie)", "Deprioritize"]) & (df.status != "Idea")]
-    red = df[df.decision == "Red line"]
-    bets = df[df.decision == "Strategic bet"]
-    PILOT_BUDGET = 4000  # invented: run cost per month a strategic-bet pilot may spend before its stop date
-    todo = pd.DataFrame([
-        ("Red line: switch off or send to legal review", ", ".join(red.name), red.monthly_cost_eur.sum(), "Now"),
-        ("Stop in the open: no use, no measured value", ", ".join(stop.name), stop.monthly_cost_eur.sum(), "This quarter"),
-        ("Confirm one shared lead per duplicated capability",
-         ", ".join(SHARED_COMPONENT[c] for c in leads), df[df.decision == "Merge"].cost_freed.sum(), "Next review"),
-        ("Cancel or replace AI features at renewal", ", ".join(soon.feature + " (" + soon.tool + ")"), soon.monthly_cost_eur.sum(),
-         "Before " + pd.to_datetime(soon.renewal.min()).strftime("%b %Y")),
-        ("Approve pilot budget with a stop date", ", ".join(bets.name) + f": 3-month pilot, stops unless value is measured",
-         PILOT_BUDGET * len(bets), "Next review"),
-    ], columns=["Decision", "What it covers", "eur", "By when"])
-    st.markdown("| Decision | What it covers | € per month at stake | By when |\n|---|---|--:|---|\n" + "\n".join(
-        f"| **{d}** | {w} | {e:,.0f} | {t} |" for d, w, e, t in todo.itertuples(index=False)))
-
-    st.subheader("Every project has a stage, every stage has a gate")
-    stages = [("Idea", (df.status == "Idea").sum(), "To pilot: in the register, red-line check passed, a baseline metric agreed."),
-              ("Pilot", (df.status == "Pilot").sum(), "To live: at least 20 % of intended users after 8 weeks, value measured against the baseline."),
-              ("Live", (df.status == "Live").sum(), "To group-wide: Finance signs off the value, and a second division wants it."),
-              ("To retire", df.decision.isin(["Stop (zombie)", "Deprioritize", "Red line"]).sum(),
-               "A pilot with no decision after 6 months lands on the list above automatically.")]
-    c = st.columns(4)
-    for col, (name, n, gate) in zip(c, stages):
-        col.html(f'<div class="stage"><p class="st-name">{name}</p><b>{n}</b><p class="gate">{gate}</p></div>')
-
-    st.subheader("How divisions and countries report")
-    st.markdown("""Nobody fills in a survey. Reporting hangs on processes that already exist:
-
-| Trigger | Who asks | Rule |
-|---|---|---|
-| Budget request | Finance | No register entry, no budget |
-| Buying AI software | Procurement | The order needs a register ID |
-| Access to the AI platform | IT | Access is tied to a register ID |
-| Privacy review | Data protection | Reviewed projects are entered automatically |
-| Contract renewal | Procurement | Usage is checked before anything is renewed |
-
-Cost and usage come from invoices, cloud bills and log-ins. Only what no system knows is reported by hand:
-purpose, intended users, value assumption and baseline. Ten fields, five minutes. Value counts as *measured* only
-once Finance signs it off. Every division and country has an AI champion who keeps its part of the register. The
-first 90 days are an amnesty: whoever reports is not stopped for it.""")
-
-    st.subheader("Selling the group assistant")
-    g = df.set_index("id").loc["G06"]
-    buy = df[(df.decision == "Buy") & (df.id != "G06")]
-    cop = em_all.set_index("id").loc["E01"]
-    idle = cop.licensed_users - cop.active_users
-    st.markdown(f"""The group assistant is {cop.feature}, now in phase 1 with {cop.licensed_users:,} seats.
-The case for the board is not "30 % more productivity". It is:
-
-- **Lower risk.** People already use public chatbots, often with company data. A safe assistant replaces that; a ban would not.
-- **One contract instead of many.** It replaces {len(buy)} tools that divisions bought on their own, worth €{buy.monthly_cost_eur.sum():,.0f} a month.
-- **Proof before scale.** The €{g.value_eur_month:,.0f} a month is an estimate. Phase 2, a basic seat for all 40,000 employees,
-  starts only once three use cases show measured results.
-
-For employees it is "a chatbot with our data and without a bad conscience". Access comes after a five-hour course,
-every department gets its five best tasks as ready-made templates, and usage data is never used to rate people,
-agreed with the works council. Not everyone needs the expensive seat: of {cop.licensed_users:,} premium
-{cop.feature} seats, {idle:,} are unused. Taking back seats after 60 days without use saves
-€{idle * cop.monthly_cost_eur / cop.licensed_users:,.0f} a month.
-
-**What is tracked:** weekly active users, how many are still active after 30 and 90 days, and how many different tasks
-they use it for. Time saved counts only when the team says what the time went into.""")
 
 # --- Operating model -----------------------------------------------------------
 with tab_model:
