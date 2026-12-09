@@ -62,11 +62,11 @@ The demo has six views:
 
 | View | Question it answers |
 |---|---|
-| **Portfolio** | What exists, what does it cost, and what should happen with each initiative? |
-| **Duplicates** | Which capabilities are built more than once, and which initiative should become the shared component? |
-| **Embedded AI** | Which AI features came with licensed tools, what do they cost, and which should stay on? |
-| **Value matrix** | Where is value high and data ready, and where is money going into experiments with little return? |
-| **Idea check** | For a new idea: does it need AI at all, which technique fits, which EU AI Act class applies? |
+| **Portfolio** | Starts with three example projects. Then: what exists, what does it cost, and what should happen with each project? |
+| **Check your idea** | For a new idea: does it need AI at all, which technique fits, and what is its risk level under the EU AI Act? |
+| **Duplicates** | Which capabilities are built more than once, and which project should become the shared one? |
+| **AI inside bought tools** | Which AI features came with licensed tools, what do they cost, and which should stay on? |
+| **Value vs data** | Where is value high and data ready, and where is money going into experiments with little return? |
 | **Operating model** | How do you run this in a group that cannot be centrally controlled? |
 
 ## Results for Fictiva Group
@@ -153,12 +153,12 @@ Each initiative runs through an ordered rule ladder. The first rule that matches
 1. **Red line**: prohibited or high-risk under the EU AI Act
 2. **No AI needed**: structured data that a report already covers
 3. **Buy**: commodity capability, one group license
-4. **Stop (zombie)**: under 20 % adoption and no measured value
-5. **Deprioritize**: value barely covers cost
+4. **Stop**: under 20 % of intended users after 8 weeks, and no measured value
+5. **Drop**: the benefit barely covers the cost
 6. **Merge**: a shared component for this capability exists
 7. **Fix data first**: data readiness of 2 or lower on a 1–5 scale
-8. **Strategic bet**: high-value idea, pilot with agreed kill criteria
-9. **Scale / Go**: clear value, ready data, acceptable risk
+8. **Pilot**: big chance, unproven. Short pilot with agreed stop criteria
+9. **Build**: clear value, ready data, acceptable risk. **Build as shared** if other teams need it too
 
 For each duplicate cluster, one **lead** is picked to become the shared component: measured value first, then data
 readiness, then estimated value.
@@ -174,7 +174,7 @@ questions that are asked before money is spent.
 
 | Finding | Source | Where it shows up in the cockpit |
 |---|---|---|
-| At least 30 % of GenAI projects abandoned after proof of concept by end of 2025, due to poor data quality, inadequate risk controls, escalating costs or unclear business value | Gartner, 2024 | Fix data first · Red line · Deprioritize · Stop |
+| At least 30 % of GenAI projects abandoned after proof of concept by end of 2025, due to poor data quality, inadequate risk controls, escalating costs or unclear business value | Gartner, 2024 | Fix data first · Red line · Drop · Stop |
 | Most common root cause: the problem AI should solve is misunderstood. Also: chasing new technology instead of the user's problem, and not enough data | RAND, Ryseff et al., 2024 | No AI needed · Fix data first |
 | 74 % of companies have yet to show tangible value from AI. About 70 % of the obstacles are people and process, about 10 % algorithms | BCG, 2024 | Operating model instead of better models |
 | 39 % report any EBIT impact from AI at enterprise level, most of them under 5 %. Redesigning workflows is among the strongest drivers of impact | McKinsey, State of AI 2025 | Value must be measured · shared components |
@@ -283,7 +283,7 @@ The savings figures depend on assumptions, which are written down in [`cockpit.p
 
 | Decision | Share of current run cost that is freed |
 |---|---|
-| Stop, Deprioritize, Red line | 100 % |
+| Stop, Drop, Red line | 100 % |
 | No AI needed | 90 % (a BI report still costs something) |
 | Merge into shared component | 60 % (content and tone stay with the division) |
 | Buy instead of build | 50 % (license cost replaces build and run cost) |

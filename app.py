@@ -16,9 +16,13 @@ BUCKET = {
     "Stop (zombie)": "Stop", "Deprioritize": "Stop", "Red line": "Stop",
 }
 BUCKETS = ["Build", "Consolidate", "Rework", "Stop"]
-COLORS = ["#0aac23", "#257de0", "#d28e05", "#dc3c3d"]  # validated: CVD-safe, light + dark
+COLORS = ["#1e3a2b", "#8fa98a", "#d9b56a", "#b4623b"]  # same palette as report and carousel; shapes carry identity too
 SHAPES = ["circle", "square", "triangle-up", "cross"]   # second encoding, color is never alone
 COLOR_OF = dict(zip(BUCKETS, COLORS))
+# Plain labels for readers; the rule names in cockpit.py stay unchanged.
+LABEL = {"Scale (shared component)": "Build as shared", "Go": "Build", "Strategic bet": "Pilot", "Merge": "Merge",
+         "Buy": "Buy", "Fix data first": "Fix data first", "No AI needed": "No AI needed", "Stop (zombie)": "Stop",
+         "Deprioritize": "Drop", "Red line": "Red line"}
 FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', sans-serif"
 color = alt.Color("bucket:N", scale=alt.Scale(domain=BUCKETS, range=COLORS),
                   legend=alt.Legend(title=None, orient="top", labelFontSize=13))
@@ -54,6 +58,21 @@ th { font-weight: 600; }
 .verdict h2 { margin: .35rem 0 .4rem; padding: 0; font-size: 2rem; }
 .verdict p { max-width: 65ch; margin: 0; }
 .cluster-meta { color: #6e6e73; font-size: .875rem; margin: -.4rem 0 .75rem; }
+.start { margin: 0 0 2.25rem; }
+.eyebrow { font-size: .8125rem; font-weight: 600; letter-spacing: .02em; color: #1e3a2b; margin: 0 0 .35rem; }
+.start-lede { font-size: 1.05rem; color: #1d1d1f; max-width: 62ch; margin: 0 0 1rem; text-wrap: pretty; }
+.exs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; margin-bottom: .9rem; }
+.ex { background: #f5f2ea; border-radius: 16px; padding: 1.1rem 1.15rem 1.2rem; display: flex; flex-direction: column; }
+.exn { font-weight: 600; font-size: 1.02rem; margin: 0; letter-spacing: -0.01em; }
+.exd { color: #6e6e73; font-size: .8125rem; margin: .1rem 0 .7rem; }
+.ex dl { margin: 0; padding: 0; font-size: .875rem; }
+.ex dt { color: #6e6e73; font-size: .75rem; margin: .45rem 0 0; padding: 0; }
+.ex dd { margin: 0; padding: 0; font-weight: 600; }
+.exq { color: #424245; font-size: .875rem; margin: .85rem 0 .5rem; flex: 1; text-wrap: pretty; }
+.exv { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; margin: 0; line-height: 1.1; color: #1d1d1f;
+       display: flex; align-items: center; gap: .55rem; }
+.exv .dot { width: .8rem; height: .8rem; border-radius: 50%; flex: none; }
+@media (max-width: 760px) { .exs { grid-template-columns: 1fr; } }
 </style>""")
 
 
@@ -68,6 +87,7 @@ def chart(c):
 def portfolio() -> pd.DataFrame:
     df = pd.DataFrame(assess_portfolio())
     df["bucket"] = df["decision"].map(BUCKET)
+    df["label"] = df["decision"].map(LABEL)
     return df
 
 
@@ -85,11 +105,33 @@ st.html('<p class="lede">Every division at Fictiva Group is building something w
         'The patterns reflect typical large-enterprise structures. EU AI Act classification is simplified '
         'and not legal advice.</p>')
 
-tab_overview, tab_dupes, tab_embedded, tab_matrix, tab_check, tab_model = st.tabs(
-    ["Portfolio", "Duplicates", "Embedded AI", "Value matrix", "Idea check", "Operating model"])
+tab_overview, tab_check, tab_dupes, tab_embedded, tab_matrix, tab_model = st.tabs(
+    ["Portfolio", "Check your idea", "Duplicates", "AI inside bought tools", "Value vs data", "Operating model"])
 
 # --- Portfolio -----------------------------------------------------------------
+EXAMPLES = [("C02", "Q4: hardly anyone uses it after 8 weeks, and no value is measured."),
+            ("F01", "Q6: another division already runs the same chatbot. Use theirs."),
+            ("F09", "None of the nine questions stops it: clear value, good data, low risk.")]
+
+
+def example_card(pid: str, why: str) -> str:
+    i = df.set_index("id").loc[pid]
+    use = f"{i.active_users / i.target_users:.0%} of {i.target_users:,} people"
+    val = f"€{i.value_eur_month:,.0f} a month, " + ("measured" if i.value_measured == "yes" else "only estimated")
+    rows = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in
+                   [("Costs", f"€{i.monthly_cost_eur:,.0f} a month"), ("Used by", use), ("Value", val),
+                    ("Data quality", f"{i.data_readiness} of 5")])
+    return (f'<div class="ex"><p class="exn">{i["name"]}</p><p class="exd">{i.division}</p><dl>{rows}</dl>'
+            f'<p class="exq">{why}</p><p class="exv"><span class="dot" style="background:{COLOR_OF[i.bucket]}"></span>'
+            f'{i.label}</p></div>')
+
+
 with tab_overview:
+    st.html('<div class="start"><p class="eyebrow">New here? Start with three projects</p>'
+            '<p class="start-lede">Every AI project gets the same six facts and the same nine questions. '
+            'The first question that applies decides. Here is what that looks like:</p>'
+            '<div class="exs">' + "".join(example_card(pid, why) for pid, why in EXAMPLES) + '</div>'
+            '<p class="fine">Then try your own idea in <b>Check your idea</b>, or browse all 63 projects below.</p></div>')
     in_clusters = df["capability"].isin(leads).sum()
     k = st.columns(5)
     k[0].metric("AI initiatives", len(df), f"{(df.status == 'Live').sum()} live, {(df.status == 'Pilot').sum()} pilots",
@@ -108,30 +150,32 @@ with tab_overview:
             .encode(x=alt.X("count():Q", title="Initiatives", axis=alt.Axis(tickMinStep=1)),
                     y=alt.Y("division:N", title=None, sort="-x", axis=alt.Axis(domain=False, ticks=False, labelPadding=8, labelOverlap=False)),
                     color=color, order=alt.Order("bucket_order:Q"),
-                    tooltip=["division", "bucket", alt.Tooltip("count():Q", title="initiatives")])
+                    tooltip=["division", "bucket", alt.Tooltip("count():Q", title="projects")])
             .transform_calculate(bucket_order=f"indexof({BUCKETS}, datum.bucket)"))
     st.altair_chart(chart(bars.properties(height=300)), use_container_width=True)
 
     st.subheader("AI register")
     f = st.columns([1, 1, 2])
     div = f[0].multiselect("Division", sorted(df.division.unique()), placeholder="All divisions")
-    dec = f[1].multiselect("Decision", list(BUCKET), placeholder="All decisions")
+    dec = f[1].multiselect("Decision", list(dict.fromkeys(LABEL.values())), placeholder="All decisions")
     q = f[2].text_input("Search", placeholder="Chatbot, invoice, HR …")
-    view = df[df.division.isin(div or df.division) & df.decision.isin(dec or df.decision)]
+    view = df[df.division.isin(div or df.division) & df.label.isin(dec or df.label)]
     if q:
         view = view[view[["name", "description", "capability", "brand"]].apply(
             lambda c: c.str.contains(q, case=False)).any(axis=1)]
     st.dataframe(
-        view[["id", "name", "division", "brand", "status", "decision", "reason", "ai_act", "monthly_cost_eur",
-              "value_eur_month", "value_measured", "adoption", "vendor"]],
+        view.assign(adoption=view.adoption * 100)[["name", "label", "reason", "division", "status", "adoption", "monthly_cost_eur", "value_eur_month",
+              "value_measured", "data_readiness", "ai_act", "brand", "vendor"]],
         hide_index=True, use_container_width=True, height=420,
         column_config={**MONEY,
-                       "id": "ID", "name": "Initiative", "division": "Division", "brand": "Brand", "status": "Status",
-                       "decision": "Decision", "vendor": "Vendor",
-                       "adoption": st.column_config.ProgressColumn("Adoption", min_value=0, max_value=1, format="percent"),
-                       "ai_act": "EU AI Act", "value_measured": "Value measured",
+                       "name": st.column_config.TextColumn("Project", width="medium"),
+                       "label": st.column_config.TextColumn("Decision", width="medium"),
+                       "division": "Division", "brand": "Brand", "status": "Status", "vendor": "Vendor",
+                       "data_readiness": st.column_config.NumberColumn("Data (1–5)"),
+                       "adoption": st.column_config.ProgressColumn("Used by", min_value=0, max_value=100, format="%.0f %%"),
+                       "ai_act": "EU AI Act risk", "value_measured": "Value measured",
                        "reason": st.column_config.TextColumn("Why", width="large")})
-    st.caption(f"{len(view)} of {len(df)} initiatives")
+    st.caption(f"{len(view)} of {len(df)} projects. Hover a cell in the Why column to read the full reason.")
 
 # --- Duplicates ----------------------------------------------------------------
 with tab_dupes:
@@ -143,11 +187,11 @@ with tab_dupes:
         with st.container(border=True):
             st.markdown(f"#### {SHARED_COMPONENT[cap]}")
             st.html(f'<p class="cluster-meta">Built {len(g)} times in {g.division.nunique()} divisions with '
-                    f'{vendors} vendors. Proposed lead: {lead}, {df.set_index("id").loc[lead, "name"]}.</p>')
-            st.dataframe(g[["id", "name", "division", "brand", "vendor", "monthly_cost_eur", "decision"]],
+                    f'{vendors} vendors. Proposed lead: {df.set_index("id").loc[lead, "name"]}.</p>')
+            st.dataframe(g[["name", "division", "brand", "vendor", "monthly_cost_eur", "label"]],
                          hide_index=True, use_container_width=True,
-                         column_config={**MONEY, "id": "ID", "name": "Initiative", "division": "Division",
-                                        "brand": "Brand", "vendor": "Vendor", "decision": "Decision"})
+                         column_config={**MONEY, "name": "Project", "division": "Division",
+                                        "brand": "Brand", "vendor": "Vendor", "label": "Decision"})
 
 # --- Embedded AI ---------------------------------------------------------------
 CAP_LABEL = {"writing_assist": "Writing help", "meeting_summary": "Meeting summaries",
@@ -228,7 +272,7 @@ with tab_matrix:
                                scale=alt.Scale(type="log", domain=[200, 200_000]), axis=alt.Axis(format="~s")),
                        size=alt.Size("size:Q", legend=None, scale=alt.Scale(range=[60, 900])),
                        color=color, shape=shape,
-                       tooltip=["name", "division", "decision",
+                       tooltip=["name", "division", alt.Tooltip("label:N", title="decision"),
                                 alt.Tooltip("value_eur_month:Q", title="value €/mo", format=",.0f"),
                                 alt.Tooltip("monthly_cost_eur:Q", title="cost €/mo", format=",.0f"),
                                 alt.Tooltip("data_readiness:Q", title="data readiness")]))
@@ -275,7 +319,7 @@ with tab_check:
         r = assess(idea, leads.get(cap))
         bucket = BUCKET[r["decision"]]
         st.html(f'<div class="verdict"><span class="tag"><span class="dot" style="background:{COLOR_OF[bucket]}"></span>'
-                f'{bucket}</span><h2>{r["decision"]}</h2><p>{r["reason"]}</p></div>')
+                f'{bucket}</span><h2>{LABEL[r["decision"]]}</h2><p>{r["reason"]}</p></div>')
         c = st.columns(3, gap="large")
         c[0].markdown(f"**Does it need AI?**  \n{r['needs_ai']}")
         c[1].markdown(f"**Right technique**  \n{r['ai_function']}")
@@ -283,9 +327,9 @@ with tab_check:
         same = df[df.capability == cap]
         if cap != "other" and len(same):
             st.markdown(f"**Already in the register {len(same)} times.** Talk to these teams before building.")
-            st.dataframe(same[["id", "name", "division", "vendor", "decision"]], hide_index=True, use_container_width=True,
-                         column_config={"id": "ID", "name": "Initiative", "division": "Division", "vendor": "Vendor",
-                                        "decision": "Decision"})
+            st.dataframe(same[["name", "division", "vendor", "label"]], hide_index=True, use_container_width=True,
+                         column_config={"name": "Project", "division": "Division", "vendor": "Vendor",
+                                        "label": "Decision"})
         if bucket == "Build":
             st.markdown("**Kill criteria for the pilot**, agreed before day one:\n"
                         "- At least 20 % of target users active after 8 weeks\n"
@@ -367,14 +411,14 @@ workers had learned new skills, not when the motor was swapped.
                                 "mvp": "MVP", "north_star": "North star metric"})
     with st.expander("How the recommendation works"):
         st.markdown("Rules are applied in order. The first match wins.\n\n"
-                    "1. **Red line**: prohibited or high-risk use under the EU AI Act (decisions about people)\n"
-                    "2. **No AI needed**: structured data that a report already covers\n"
-                    "3. **Buy**: commodity capability, use one group license\n"
-                    "4. **Stop (zombie)**: under 20 % adoption and no measured value\n"
-                    "5. **Deprioritize**: value barely covers cost\n"
-                    "6. **Merge**: a shared component for this capability exists\n"
-                    "7. **Fix data first**: data readiness of 2 or lower\n"
-                    "8. **Strategic bet**: high-value idea, pilot with kill criteria\n"
-                    "9. **Scale / Go**: clear value, ready data, acceptable risk\n\n"
+                    "1. **Red line**: banned or high-risk under the EU AI Act (decisions about people)\n"
+                    "2. **No AI needed**: the answer is already in a report\n"
+                    "3. **Buy**: a standard tool does it. One licence for the whole group\n"
+                    "4. **Stop**: under 20 % of intended users after 8 weeks, and no measured value\n"
+                    "5. **Drop**: the benefit barely covers the cost\n"
+                    "6. **Merge**: another team already built the same\n"
+                    "7. **Fix data first**: data quality of 2 or lower\n"
+                    "8. **Pilot**: big chance, unproven. Short pilot with a stop date\n"
+                    "9. **Build**: clear value, good data, low risk. *Build as shared* if other teams need it too\n\n"
                     "Task profiles: " + "; ".join(f"*{k}*: {v}" for k, v in NEEDS_AI.items()) + "\n\n"
                     "Risk classes: " + "; ".join(f"*{v[0]}*: {v[1]}" for v in AI_ACT.values()))

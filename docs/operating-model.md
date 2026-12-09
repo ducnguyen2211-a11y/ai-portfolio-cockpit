@@ -61,7 +61,7 @@ budget release later depends on an entry. Value and cost are the weakest fields.
 
 ### Estimated value is a ranking, not a number
 
-The cockpit uses estimated value in two rules: "Deprioritize" for low estimates and "Strategic bet" for high ones.
+The cockpit uses estimated value in two rules: "Drop" for low estimates and "Pilot" for high ones.
 That looks circular, because the same page says estimates are unreliable. It is a deliberate trade-off:
 
 - **Estimates only rank, they never fund.** They decide which pilot to try first, not how much budget something keeps.
@@ -74,7 +74,7 @@ That looks circular, because the same page says estimates are unreliable. It is 
 
 ### Intake (new ideas)
 
-1. Idea is entered in the register via the Idea check (5 minutes).
+1. Idea is entered in the register via “Check your idea” (5 minutes).
 2. Automatic first assessment: needs AI or not, technique, EU AI Act class, existing similar initiatives.
 3. If a shared component exists: conversation with its lead team before anything else.
 4. If high-risk or prohibited: routed to the governance process, not built in the division.

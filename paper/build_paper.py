@@ -151,10 +151,10 @@ RULES = [("Red line", "Banned or high-risk under the EU AI Act?"),
          ("No AI needed", "Numbers already in a table? A report is cheaper."),
          ("Buy", "Meeting notes, transcription? One licence for all."),
          ("Stop", "Under 20 % of users after 8 weeks? End it."),
-         ("Deprioritize", "Low value? Not worth building."),
+         ("Drop", "Low value? Not worth building."),
          ("Merge", "Another team built the same? Join them."),
          ("Fix data first", "Bad data? AI will be confidently wrong."),
-         ("Bet", "Big potential, unproven? Pilot with a stop date."),
+         ("Pilot", "Big chance, unproven? Short pilot with a stop date."),
          ("Build", "Clear value, good data, low risk? Go.")]
 P.append(page("", head("07 · The fix", "Nine questions for <em>every</em> AI project.",
                        "Asked in order. The first yes decides.<br>Each one fits in a sentence.")
