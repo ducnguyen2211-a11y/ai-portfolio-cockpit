@@ -371,6 +371,7 @@ with tab_cio:
     stop = df[df.decision.isin(["Stop (zombie)", "Deprioritize"]) & (df.status != "Idea")]
     red = df[df.decision == "Red line"]
     bets = df[df.decision == "Strategic bet"]
+    PILOT_BUDGET = 4000  # invented: run cost per month a strategic-bet pilot may spend before its stop date
     todo = pd.DataFrame([
         ("Red line: switch off or send to legal review", ", ".join(red.name), red.monthly_cost_eur.sum(), "Now"),
         ("Stop in the open: no use, no measured value", ", ".join(stop.name), stop.monthly_cost_eur.sum(), "This quarter"),
@@ -378,8 +379,8 @@ with tab_cio:
          ", ".join(SHARED_COMPONENT[c] for c in leads), df[df.decision == "Merge"].cost_freed.sum(), "Next review"),
         ("Cancel or replace AI features at renewal", ", ".join(soon.feature + " (" + soon.tool + ")"), soon.monthly_cost_eur.sum(),
          "Before " + pd.to_datetime(soon.renewal.min()).strftime("%b %Y")),
-        ("Approve pilot budget with a stop date", ", ".join(bets.name) + " (estimated value)", bets.value_eur_month.sum(),
-         "Next review"),
+        ("Approve pilot budget with a stop date", ", ".join(bets.name) + f": 3-month pilot, stops unless value is measured",
+         PILOT_BUDGET * len(bets), "Next review"),
     ], columns=["Decision", "What it covers", "eur", "By when"])
     st.markdown("| Decision | What it covers | € per month at stake | By when |\n|---|---|--:|---|\n" + "\n".join(
         f"| **{d}** | {w} | {e:,.0f} | {t} |" for d, w, e, t in todo.itertuples(index=False)))
