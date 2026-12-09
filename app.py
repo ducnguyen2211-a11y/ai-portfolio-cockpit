@@ -58,25 +58,10 @@ th { font-weight: 600; }
 .verdict h2 { margin: .35rem 0 .4rem; padding: 0; font-size: 2rem; }
 .verdict p { max-width: 65ch; margin: 0; }
 .cluster-meta { color: #6e6e73; font-size: .875rem; margin: -.4rem 0 .75rem; }
-.start { margin: 0 0 2.25rem; }
-.eyebrow { font-size: .8125rem; font-weight: 600; letter-spacing: .02em; color: #1e3a2b; margin: 0 0 .35rem; }
-.start-lede { font-size: 1.05rem; color: #1d1d1f; max-width: 62ch; margin: 0 0 1rem; text-wrap: pretty; }
-.exs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; margin-bottom: .9rem; }
-.ex { background: #f5f2ea; border-radius: 16px; padding: 1.1rem 1.15rem 1.2rem; display: flex; flex-direction: column; }
-.exn { font-weight: 600; font-size: 1.02rem; margin: 0; letter-spacing: -0.01em; }
-.exd { color: #6e6e73; font-size: .8125rem; margin: .1rem 0 .7rem; }
-.ex dl { margin: 0; padding: 0; font-size: .875rem; }
-.ex dt { color: #6e6e73; font-size: .75rem; margin: .45rem 0 0; padding: 0; }
-.ex dd { margin: 0; padding: 0; font-weight: 600; }
-.exq { color: #424245; font-size: .875rem; margin: .85rem 0 .5rem; flex: 1; text-wrap: pretty; }
-.exv { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; margin: 0; line-height: 1.1; color: #1d1d1f;
-       display: flex; align-items: center; gap: .55rem; }
 .stage { background: #f5f2ea; border-radius: 16px; padding: 1rem 1.1rem 1.1rem; height: 100%; }
 .stage b { display: block; font-size: 2rem; letter-spacing: -0.03em; line-height: 1.1; }
 .stage .st-name { font-weight: 600; margin: 0 0 .2rem; }
 .stage .gate { color: #6e6e73; font-size: .8125rem; margin: .6rem 0 0; text-wrap: pretty; }
-.exv .dot { width: .8rem; height: .8rem; border-radius: 50%; flex: none; }
-@media (max-width: 760px) { .exs { grid-template-columns: 1fr; } }
 </style>""")
 
 
@@ -113,29 +98,7 @@ tab_overview, tab_check, tab_cio, tab_dupes, tab_embedded, tab_matrix, tab_model
     ["Portfolio", "Check your idea", "CIO view", "Duplicates", "AI inside bought tools", "Value vs data", "Operating model"])
 
 # --- Portfolio -----------------------------------------------------------------
-EXAMPLES = [("C02", "Q4: hardly anyone uses it after 8 weeks, and no value is measured."),
-            ("F01", "Q6: another division already runs the same chatbot. Use theirs."),
-            ("F09", "None of the nine questions stops it: clear value, good data, low risk.")]
-
-
-def example_card(pid: str, why: str) -> str:
-    i = df.set_index("id").loc[pid]
-    use = f"{i.active_users / i.target_users:.0%} of {i.target_users:,} people"
-    val = f"€{i.value_eur_month:,.0f} a month, " + ("measured" if i.value_measured == "yes" else "only estimated")
-    rows = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in
-                   [("Costs", f"€{i.monthly_cost_eur:,.0f} a month"), ("Used by", use), ("Value", val),
-                    ("Data quality", f"{i.data_readiness} of 5")])
-    return (f'<div class="ex"><p class="exn">{i["name"]}</p><p class="exd">{i.division}</p><dl>{rows}</dl>'
-            f'<p class="exq">{why}</p><p class="exv"><span class="dot" style="background:{COLOR_OF[i.bucket]}"></span>'
-            f'{i.label}</p></div>')
-
-
 with tab_overview:
-    st.html('<div class="start"><p class="eyebrow">New here? Start with three projects</p>'
-            '<p class="start-lede">Every AI project gets the same six facts and the same nine questions. '
-            'The first question that applies decides. Here is what that looks like:</p>'
-            '<div class="exs">' + "".join(example_card(pid, why) for pid, why in EXAMPLES) + '</div>'
-            '<p class="fine">Then try your own idea in <b>Check your idea</b>, or browse all 63 projects below.</p></div>')
     in_clusters = df["capability"].isin(leads).sum()
     k = st.columns(5)
     k[0].metric("AI initiatives", len(df), f"{(df.status == 'Live').sum()} live, {(df.status == 'Pilot').sum()} pilots",
