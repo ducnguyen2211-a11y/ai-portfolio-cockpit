@@ -1,0 +1,28 @@
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#0071e3"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f5f5f7"
+textColor = "#1d1d1f"
+linkColor = "#0066cc"
+borderColor = "#e5e5ea"
+dataframeBorderColor = "#ececf0"
+dataframeHeaderBackgroundColor = "#fbfbfd"
+showWidgetBorder = true
+font = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', 'Helvetica Neue', sans-serif"
+headingFont = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', 'Helvetica Neue', sans-serif"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+headingFontSizes = ["2.75rem", "1.5rem", "1.25rem", "1.0625rem", "1rem", "0.875rem"]
+baseFontSize = 15
+metricValueFontSize = "1.875rem"
+metricValueFontWeight = 600
+baseRadius = "0.75rem"
+buttonRadius = "980px"
+greenColor = "#0aac23"
+blueColor = "#257de0"
+orangeColor = "#d28e05"
+redColor = "#dc3c3d"
+chartCategoricalColors = ["#0aac23", "#257de0", "#d28e05", "#dc3c3d"]

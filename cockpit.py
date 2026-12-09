@@ -1,0 +1,189 @@
+"""Assessment logic for the AI Portfolio Cockpit.
+
+One function, `assess`, decides what should happen to an AI initiative. The same rules
+run over the whole register (`assess_portfolio`) and over a single new idea in the demo.
+Rules are applied in order, the first one that fires wins: a ladder from "must not
+exist" down to "go".
+"""
+from __future__ import annotations
+
+import csv
+from pathlib import Path
+
+DATA = Path(__file__).parent / "data" / "initiatives.csv"
+
+# --- Step 1: Does this even need AI? -----------------------------------------
+NEEDS_AI = {
+    "reporting": "No AI: structured data needs a BI report, not an LLM",
+    "rules_mostly": "Partly: rules first, LLM only for the leftovers (cascade)",
+    "language": "Yes: free text must be understood or generated (LLM)",
+    "prediction": "Yes, but classic ML: predicting from historical data",
+    "commodity": "Yes, but don't build it: mature products exist",
+}
+AI_FUNCTION = {  # which AI technique fits, by capability (fallback: by task profile)
+    "customer_chatbot": "RAG (answers grounded in help articles) + evaluation set as launch gate",
+    "knowledge_search": "Semantic search + RAG, respecting document permissions",
+    "helpdesk_bot": "Rules for standard requests + RAG for the rest",
+    "content_generation": "Text generation with brand style guide + LLM-as-a-judge quality check",
+    "document_extraction": "OCR + LLM data extraction in a cascade, human review below confidence threshold",
+    "email_triage": "Rules + small-LLM classification cascade",
+    "content_moderation": "Rules + LLM classification, human review for borderline cases",
+    "feedback_analysis": "LLM classification of free-text feedback",
+    "regulatory_check": "LLM extraction + comparison against rule catalogue, expert decides",
+    "contract_review": "LLM extraction + comparison against legal playbook, lawyer decides",
+    "call_summary": "Speech-to-text + LLM summarization",
+    "reporting": "BI dashboard / standard report",
+    "prediction": "Classic machine learning (classification / regression)",
+    "commodity": "Off-the-shelf SaaS with enterprise data protection",
+    "language": "LLM",
+    "rules_mostly": "Rules + LLM fallback cascade",
+}
+
+# --- Step 2: Risk under the EU AI Act (simplified, not legal advice) ----------
+AI_ACT = {
+    "emotion_workplace": ("Prohibited", "Emotion recognition at the workplace is banned (Art. 5 EU AI Act)"),
+    "hr_employment": ("High", "Recruiting and worker management are high-risk (Annex III)"),
+    "credit": ("High", "Creditworthiness assessment is high-risk (Annex III)"),
+    "customer_facing": ("Limited", "Transparency duty: users must know they deal with AI"),
+    "internal_low": ("Minimal", "No specific obligations beyond AI literacy"),
+}
+
+# Capabilities where several divisions should share one component instead of building their own.
+SHARED_COMPONENT = {
+    "customer_chatbot": "Shared Chatbot Component",
+    "document_extraction": "Shared Document AI Component",
+    "content_generation": "Shared Content Generation Pipeline",
+    "knowledge_search": "Shared Knowledge Search",
+    "email_triage": "Shared Triage Cascade",
+}
+
+# Share of today's monthly cost freed by each decision. Assumptions, see README.
+COST_FREED = {"Red line": 1.0, "No AI needed": 0.9, "Stop (zombie)": 1.0, "Deprioritize": 1.0,
+              "Merge": 0.6, "Buy": 0.5}
+# Uncertain shares only; stopped work frees 100 % in every scenario.
+SCENARIOS = {"Conservative": {"No AI needed": 0.7, "Merge": 0.35, "Buy": 0.25},
+             "Base": {},
+             "Optimistic": {"No AI needed": 1.0, "Merge": 0.8, "Buy": 0.7}}
+
+DECISIONS = ["Scale (shared component)", "Go", "Strategic bet", "Fix data first", "Merge", "Buy",
+             "No AI needed", "Stop (zombie)", "Deprioritize", "Red line"]
+
+ADOPTION_FLOOR = 0.20  # below this share of target users, a live tool without measured value is a zombie
+
+
+def value_score(value_eur_month: float) -> int:
+    """Estimated monthly value in EUR -> 1..5."""
+    return 1 + sum(value_eur_month >= t for t in (2_000, 5_000, 15_000, 40_000))
+
+
+def adoption(i: dict) -> float | None:
+    if i["status"] == "Idea" or not i["target_users"]:
+        return None
+    return i["active_users"] / i["target_users"]
+
+
+def ai_function(i: dict) -> str:
+    """Profile decides for no-AI / buy / classic ML; otherwise the capability picks the LLM technique."""
+    tp = i["task_profile"]
+    return AI_FUNCTION[tp] if tp in ("reporting", "commodity", "prediction") else AI_FUNCTION.get(i["capability"], AI_FUNCTION[tp])
+
+
+def assess(i: dict, lead: str | None = None) -> dict:
+    """Decide one initiative. `lead` = id of the initiative that leads its shared component."""
+    risk, risk_reason = AI_ACT[i["risk_domain"]]
+    vs, data = value_score(i["value_eur_month"]), i["data_readiness"]
+    adopt = adoption(i)
+
+    if risk in ("Prohibited", "High"):
+        decision, why = "Red line", (f"{risk_reason}. Decisions about people need full compliance, explainability "
+                                     "and human control. Redesign as assist-only or stop.")
+    elif i["task_profile"] == "reporting":
+        decision, why = "No AI needed", "The data is already structured. Improve the existing BI report instead."
+    elif i["task_profile"] == "commodity":
+        decision, why = "Buy", "Commodity capability. Use one group-wide licensed product instead of building."
+    elif adopt is not None and adopt < ADOPTION_FLOOR and i["value_measured"] != "yes":
+        decision, why = "Stop (zombie)", (f"Only {adopt:.0%} of target users use it and no value is measured. "
+                                          "Free the budget.")
+    elif vs <= 2 and i["value_eur_month"] < 2 * i["monthly_cost_eur"]:
+        decision, why = "Deprioritize", "Expected value barely covers run costs. Not worth building or merging."
+    elif lead and lead != i["id"]:
+        decision, why = "Merge", (f"{SHARED_COMPONENT[i['capability']]} exists ({lead}). "
+                                  "Reuse it and keep only brand-specific content and tone.")
+    elif data <= 2:
+        decision, why = "Fix data first", "Data readiness is too low. An AI on bad data fails confidently."
+    elif i["status"] == "Idea" and vs >= 4:
+        decision, why = "Strategic bet", "High potential, unproven. Run a time-boxed pilot with kill criteria."
+    elif vs <= 2:
+        decision, why = "Deprioritize", "Expected value too low to justify build and run costs."
+    elif lead == i["id"]:
+        decision, why = "Scale (shared component)", (f"Best candidate to become the {SHARED_COMPONENT[i['capability']]} "
+                                                     "for all divisions.")
+    else:
+        decision, why = "Go", "Clear value, ready data, acceptable risk."
+
+    return {
+        "decision": decision,
+        "reason": why,
+        "needs_ai": NEEDS_AI[i["task_profile"]],
+        "ai_function": ai_function(i),
+        "ai_act": risk,
+        "ai_act_reason": risk_reason,
+        "value_score": vs,
+        "adoption": adopt,
+        "cost_freed": i["monthly_cost_eur"] * COST_FREED.get(decision, 0.0),
+    }
+
+
+def find_leads(items: list[dict]) -> dict[str, str]:
+    """For each shareable capability used by 2+ initiatives, pick the strongest one as lead."""
+    leads = {}
+    for cap in SHARED_COMPONENT:
+        group = [i for i in items if i["capability"] == cap
+                 and assess(i)["decision"] not in ("Red line", "Stop (zombie)")]
+        if len(group) >= 2:
+            best = max(group, key=lambda i: (i["value_measured"] == "yes", i["data_readiness"], i["value_eur_month"]))
+            leads[cap] = best["id"]
+    return leads
+
+
+def freed(assessed: list[dict], overrides: dict | None = None) -> float:
+    """Monthly cost freed across an assessed portfolio, with optional share overrides."""
+    shares = {**COST_FREED, **(overrides or {})}
+    return sum(i["monthly_cost_eur"] * shares.get(i["decision"], 0.0) for i in assessed)
+
+
+def load() -> list[dict]:
+    with DATA.open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        for k in ("monthly_cost_eur", "value_eur_month", "target_users", "active_users", "data_readiness"):
+            r[k] = int(r[k] or 0)
+    return rows
+
+
+def assess_portfolio(items: list[dict] | None = None) -> list[dict]:
+    items = items if items is not None else load()
+    leads = find_leads(items)
+    return [{**i, **assess(i, leads.get(i["capability"]))} for i in items]
+
+
+if __name__ == "__main__":  # self-check
+    p = {r["id"]: r for r in assess_portfolio()}
+    assert len(p) == 63
+    assert p["G10"]["ai_act"] == "Prohibited" and p["G10"]["decision"] == "Red line"
+    assert p["P01"]["decision"] == p["G01"]["decision"] == "Red line"
+    assert p["M04"]["decision"] == "No AI needed"            # KPI commentary on structured data
+    assert p["C02"]["decision"] == "Stop (zombie)"           # trend radar, 8 % adoption
+    assert p["L01"]["decision"] == "Scale (shared component)" and p["G02"]["decision"] == "Merge"
+    assert p["F16"]["decision"] == "Buy"
+    assert p["F10"]["decision"] == "Fix data first"
+    assert p["F13"]["decision"] == "Strategic bet"
+    assert p["P04"]["decision"] == "Go"
+    assert p["M07"]["decision"] == "Deprioritize"            # AI travel articles: poor ROI
+    assert all(r["decision"] in DECISIONS for r in p.values())
+    lo, base, hi = (freed(list(p.values()), SCENARIOS[k]) for k in SCENARIOS)
+    assert lo < base < hi and base == sum(r["cost_freed"] for r in p.values())
+    print(f"freed/month: {lo:,.0f} | {base:,.0f} | {hi:,.0f}")
+    from collections import Counter
+    print(Counter(r["decision"] for r in p.values()).most_common())
+    print("OK")
