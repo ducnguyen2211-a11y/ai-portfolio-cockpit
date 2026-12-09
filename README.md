@@ -169,7 +169,13 @@ consistent on this.
   model handles well, they were 19 percentage points less likely to be correct
   ([Dell'Acqua et al., 2023](https://mitsloan.mit.edu/sites/default/files/2023-10/SSRN-id4573321.pdf)).
 - Experienced open-source developers were 19 % slower with AI tools, while believing they were 20 % faster
-  ([METR, 2025](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)).
+  ([METR, 2025](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)). This was 16 experts
+  on code they knew well, with early-2025 tools; METR's [2026 update](https://metr.org/blog/2026-02-24-uplift-update/)
+  says developers are likely faster with today's tools. The gap between feeling and measurement is what lasts.
+- UK civil servants with an AI assistant reported saving 26 minutes a day
+  ([GDS, 2025](https://www.gov.uk/government/publications/microsoft-365-copilot-experiment-cross-government-findings-report)).
+  A separate departmental pilot found the time savings but no evidence of higher productivity
+  ([DBT, 2025](https://www.gov.uk/government/publications/microsoft-365-copilot-pilot-dbt-evaluation-report)).
 
 **At company and economy level, the effect is small so far.**
 - In Denmark, AI chatbot users reported saving about 3 % of their working time, with no measurable effect on earnings

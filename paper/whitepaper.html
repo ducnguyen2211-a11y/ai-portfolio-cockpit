@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Which AI should exist? AI Value Report</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,700;0,800;1,500;1,700;1,800&display=swap" rel="stylesheet">
+<style>@page { size: 210mm 297mm; margin: 0; }
+:root { --paper: #f2efe8; --ink: #141414; --mute: #5f5b54; --line: #d9d4c9; --blue: #2340ff; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Inter Tight", "Segoe UI Variable Display", "Segoe UI", -apple-system, sans-serif; color: var(--ink);
+       font-variant-numeric: tabular-nums; }
+em { font-style: italic; font-weight: 700; color: var(--blue); }
+
+/* one page = one message */
+.p { width: 210mm; height: 297mm; padding: 22mm 20mm 22mm; position: relative; overflow: hidden;
+     display: flex; flex-direction: column; break-after: page; background: var(--paper); }
+.p:last-child { break-after: auto; }
+.blue { background: var(--blue); color: #fff; }
+.blue em { color: #fff; }
+.grow { flex: 1; }
+
+.pill { align-self: flex-start; display: inline-block; font-size: 10pt; font-weight: 500; padding: 5pt 12pt;
+        border: 1px solid currentColor; border-radius: 99pt; margin-bottom: 14pt; color: var(--blue); }
+.blue .pill { color: #fff; }
+.pill.ghost { color: var(--mute); }
+h1 { font-size: 78pt; line-height: 0.92; letter-spacing: -0.05em; font-weight: 800; max-width: 7em; }
+h2 { font-size: 46pt; line-height: 0.98; letter-spacing: -0.045em; font-weight: 800; max-width: 10em; text-wrap: balance; }
+h3 { font-size: 22pt; letter-spacing: -0.02em; margin-bottom: 14pt; }
+.sub { font-size: 14pt; line-height: 1.4; color: var(--mute); margin-top: 12pt; max-width: 30em; text-wrap: pretty; }
+.blue .sub { color: rgba(255, 255, 255, .85); }
+.sub b { color: var(--ink); }
+
+/* cover */
+.cover-top { display: flex; gap: 8pt; margin-bottom: 26mm; }
+.cover h1 em { display: inline; }
+.lead { font-size: 19pt; line-height: 1.3; color: var(--mute); margin-top: 20pt; max-width: 19em; text-wrap: pretty; }
+.cover-bottom { display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid var(--ink); padding-top: 12pt; }
+.byline { font-size: 15pt; font-weight: 700; }
+.byline span { display: block; font-weight: 400; color: var(--mute); margin-top: 3pt; }
+.arrow { font-size: 90pt; line-height: .8; color: var(--blue); font-weight: 300; }
+
+/* the hero number: one per page, as big as the page allows */
+.hero { margin-top: 14mm; }
+.hero b { display: block; font-size: 150pt; line-height: .82; letter-spacing: -0.06em; font-weight: 800; color: var(--blue);
+          white-space: nowrap; }
+.blue .hero b { color: #fff; }
+.hero span { display: block; font-size: 17pt; line-height: 1.3; font-weight: 500; margin-top: 12pt; max-width: 22em; text-wrap: pretty; }
+.support { margin-top: 12mm; display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
+.support div { border-top: 1px solid var(--line); padding-top: 10pt; }
+.blue .support div { border-color: rgba(255, 255, 255, .4); }
+.support b { display: block; font-size: 32pt; letter-spacing: -0.04em; font-weight: 800; line-height: 1; }
+.support span { display: block; font-size: 11.5pt; line-height: 1.38; color: var(--mute); margin-top: 6pt; }
+.blue .support span { color: rgba(255, 255, 255, .85); }
+
+.punch { margin-top: auto; padding-top: 16pt; font-size: 21pt; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em;
+         max-width: 21em; text-wrap: balance; font-style: italic; }
+.chart { margin-top: 8pt; }
+.legend { font-size: 10pt; line-height: 1.5; color: var(--mute); margin-top: 8pt; }
+.legend b { color: var(--ink); }
+
+/* nine questions as a grid of chips */
+.rules { list-style: none; counter-reset: r; margin-top: 12mm; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; }
+.rules li { counter-increment: r; background: #fff; border-radius: 14pt; padding: 12pt 12pt 14pt; min-height: 46mm;
+            display: flex; flex-direction: column; gap: 6pt; }
+.rules li::before { content: counter(r); font-size: 30pt; font-weight: 800; letter-spacing: -0.05em; color: var(--blue); line-height: 1; }
+.rules li:last-child { background: var(--blue); color: #fff; }
+.rules li:last-child::before, .rules li:last-child span { color: #fff; }
+.rules b { font-size: 14pt; letter-spacing: -0.01em; }
+.rules span { font-size: 11pt; color: var(--mute); line-height: 1.35; }
+
+.moves, .takeaways { list-style: none; counter-reset: m; margin-top: 12mm; }
+.moves li, .takeaways li { counter-increment: m; position: relative; padding: 12pt 0 12pt 18mm; border-top: 1px solid var(--line);
+                           font-size: 15pt; line-height: 1.35; color: var(--mute); }
+.moves li { border-color: rgba(255, 255, 255, .4); color: rgba(255, 255, 255, .85); }
+.moves li::before, .takeaways li::before { content: counter(m, decimal-leading-zero); position: absolute; left: 0; top: 9pt;
+                                           font-size: 22pt; font-weight: 800; letter-spacing: -0.04em; color: var(--blue); }
+.moves li::before { color: #fff; }
+.moves b { color: #fff; }
+.takeaways b { color: var(--ink); }
+
+.cta { background: var(--ink); color: #fff; border-radius: 20pt; padding: 18pt 22pt; display: flex; justify-content: space-between;
+       align-items: center; }
+.cta b { display: block; font-size: 20pt; letter-spacing: -0.02em; }
+.cta span { display: block; font-size: 12.5pt; opacity: .75; margin-top: 3pt; }
+.cta p { font-size: 40pt; color: var(--blue); line-height: 1; }
+
+.refs ol { padding-left: 14pt; font-size: 9pt; line-height: 1.45; color: var(--ink); }
+.refs li { margin-bottom: 5pt; }
+.refs li span { color: var(--mute); overflow-wrap: anywhere; }
+.fine { font-size: 9pt; color: var(--mute); margin-top: 12pt; }
+
+.foot { position: absolute; left: 20mm; right: 20mm; bottom: 10mm; display: flex; justify-content: space-between; gap: 10mm;
+        font-size: 8.5pt; color: var(--mute); }
+.blue .foot { color: rgba(255, 255, 255, .8); }
+.hero.wide b { font-size: 112pt; }
+</style></head><body><section class="p cover">
+  <div class="cover-top"><p class="pill">AI Value Report 2026</p><p class="pill ghost">3-minute read</p></div>
+  <h1>Which AI <em>should</em> exist?</h1>
+  <p class="lead">Companies have more AI than ever. Most of it saves time. Very little of it creates value.</p>
+  <div class="grow"></div>
+  <div class="cover-bottom"><p class="byline">Duc Nguyen<span>AI Product Manager</span></p>
+  <p class="arrow">↘</p></div>
+<div class="foot"><span>Based on published research. The test case uses a fictional company.</span><span></span></div></section><section class="p "><p class="pill">01 · The situation</p><h2>AI is <em>everywhere.</em></h2><div class="hero "><b>305</b><span>apps run by the average company. Most of them now ship their own AI.</span></div><div class="support"><div><b>70&nbsp;%+</b><span>of software vendors build GenAI into their products by 2026</span></div><div><b>40&nbsp;%</b><span>of enterprise apps will have AI agents by end of 2026, up from under 5&nbsp;%</span></div></div><p class="punch">Most AI isn't a project. It arrives with the next update.</p><div class="foot"><span>Zylo 2026 · Gartner 2024 · Gartner 2025 (forecasts)</span><span>2</span></div></section><section class="p "><p class="pill">02 · The problem</p><h2>Value is <em>nowhere.</em></h2><div class="hero "><b>74&nbsp;%</b><span>of companies see no tangible value from AI yet.</span></div><div class="support"><div><b>39&nbsp;%</b><span>see any effect on profit at all</span></div><div><b>30&nbsp;%</b><span>of GenAI projects expected to be dropped after the pilot</span></div></div><p class="punch">The most common reason AI projects fail: nobody understood the problem first.</p><div class="foot"><span>BCG 2024 · McKinsey 2025 · Gartner 2024 · RAND 2024</span><span>3</span></div></section><section class="p blue"><p class="pill">03 · The paradox</p><h2>Faster is <em>not</em> better.</h2><div class="hero "><b>26&nbsp;min</b><span>saved per day, reported by 20,000 UK civil servants using an AI assistant.</span></div><div class="support"><div><b>But</b><span>a UK ministry pilot found no evidence that the saved time raised productivity</span></div><div><b>And</b><span>in Denmark, across 11 office occupations, no effect on pay or hours</span></div></div><p class="punch">The time is saved. It just doesn't show up anywhere.</p><div class="foot"><span>UK GDS 2025 · UK DBT 2025 · Humlum &amp; Vestergaard 2025</span><span>4</span></div></section><section class="p "><p class="pill">04 · The catch</p><h2>More output is <em>not</em> better work.</h2><div class="hero "><b>40&nbsp;%</b><span>of US desk workers received AI “workslop” last month. Looks polished, says little.</span></div><div class="support"><div><b>~2&nbsp;h</b><span>to deal with each piece of it</span></div><div><b>$186</b><span>lost per employee, per month</span></div></div><p class="punch">Ten emails written faster help nobody if someone has to read and fix them.</p><div class="foot"><span>BetterUp Labs and Stanford Social Media Lab, Harvard Business Review 2025 (survey, self-reported)</span><span>5</span></div></section><section class="p "><p class="pill">05 · The missing piece</p><h2>Nobody planned for the <em>saved time.</em></h2><div class="hero "><b>66&nbsp;%</b><span>of regular AI users get little or no guidance on what to do with the time they save.</span></div><div class="support"><div><b>36&nbsp;%</b><span>feel properly trained in AI</span></div><div><b>5&nbsp;h</b><span>of training, after which regular use rises sharply</span></div></div><p class="punch">Licences are bought in a day. Skills take months.</p><div class="foot"><span>BCG AI at Work 2025 and 2026</span><span>6</span></div></section><section class="p blue"><p class="pill">06 · We've seen this before</p><h2>Electricity took <em>40 years.</em></h2><p class="sub">Factories swapped steam engines for electric motors and gained almost nothing. The jump came decades later, once they rebuilt the factory around the new power.</p><div class="grow"></div><div class="chart"><svg viewBox="0 0 680 220" width="680" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg"><line x1="30" x2="670" y1="140" y2="140" stroke="#ffffff" stroke-opacity=".45" stroke-dasharray="3 6"/><path d="M30,140 C75.0,140 75.0,174 120,174 C165.0,174 165.0,180 210,180 C250.0,180 250.0,146 290,146 C335.0,146 335.0,94 380,94 C440.0,94 440.0,48 500,48 C575.0,48 575.0,32 650,32" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/><text x="40" y="212" font-size="16" fill="#ffffff" fill-opacity=".8">First: new processes, skills, data</text><text x="440" y="18" font-size="16" fill="#ffffff" fill-opacity=".8">Then: the gain</text><text x="670" y="130" font-size="13" fill="#ffffff" fill-opacity=".6" text-anchor="end">before</text></svg></div><div class="grow"></div><p class="punch">AI on top of an old process is swapping the motor. Value comes from redesigning the work.</p><div class="foot"><span>David 1990 · Brynjolfsson, Rock &amp; Syverson 2021 (J-curve, schematic)</span><span>7</span></div></section><section class="p "><p class="pill">07 · The fix</p><h2>Nine questions for <em>every</em> AI project.</h2><p class="sub">Asked in order. The first yes decides. Each one fits in a sentence.</p><ol class="rules"><li><b>Red line</b><span>Banned or high-risk under the EU AI Act?</span></li><li><b>No AI needed</b><span>Numbers already in a table? A report is cheaper.</span></li><li><b>Buy</b><span>Meeting notes, transcription? One licence for all.</span></li><li><b>Stop</b><span>Under 20 % of users after 8 weeks? End it.</span></li><li><b>Deprioritize</b><span>Low value? Not worth building.</span></li><li><b>Merge</b><span>Another team built the same? Join them.</span></li><li><b>Fix data first</b><span>Bad data? AI will be confidently wrong.</span></li><li><b>Bet</b><span>Big potential, unproven? Pilot with a stop date.</span></li><li><b>Build</b><span>Clear value, good data, low risk? Go.</span></li></ol><div class="foot"><span>Derived from Gartner, RAND, BCG and the EU AI Act. Thresholds are starting points.</span><span>8</span></div></section><section class="p "><p class="pill">08 · Put to the test</p><h2>63 AI projects. <em>19</em> worth keeping.</h2><p class="sub">To test the nine questions, I built <b>Fictiva Group</b>: a fictional group with 6 divisions, 25 brands and a realistic AI portfolio. You can run it yourself.</p><div class="hero wide"><b>32–49&nbsp;%</b><span>of AI spend freed for better projects.</span></div><div class="support"><div><b>29</b><span>projects built the same thing more than once</span></div><div><b>20</b><span>AI features hidden in licensed tools, 3 switched on by an update</span></div></div><div class="grow"></div><div class="chart"><svg viewBox="0 0 640 90" width="640" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg"><rect x="1.0" y="4" width="191.0" height="40" rx="20" fill="#2340ff"/><text x="6.0" y="70" font-size="18" font-weight="800" fill="#141414">19</text><text x="6.0" y="88" font-size="12" fill="#5f5b54">Build</text><rect x="194.0" y="4" width="272.3" height="40" rx="20" fill="#8a9bff"/><text x="199.0" y="70" font-size="18" font-weight="800" fill="#141414">27</text><text x="199.0" y="88" font-size="12" fill="#5f5b54">Consolidate</text><rect x="468.3" y="4" width="69.1" height="40" rx="20" fill="#c9c3b6"/><text x="473.3" y="70" font-size="18" font-weight="800" fill="#141414">7</text><text x="473.3" y="88" font-size="12" fill="#5f5b54">Rework</text><rect x="539.4" y="4" width="99.6" height="40" rx="20" fill="#141414"/><text x="544.4" y="70" font-size="18" font-weight="800" fill="#141414">10</text><text x="544.4" y="88" font-size="12" fill="#5f5b54">Stop</text></svg></div><p class="legend"><b>Build</b> keep and invest · <b>Consolidate</b> merge or buy one licence · <b>Rework</b> fix the data or drop the AI · <b>Stop</b> end it or govern it</p><div class="foot"><span>Fictiva Group is fictional. Data, rules and a live demo are open source.</span><span>9</span></div></section><section class="p blue"><p class="pill">09 · What makes it work</p><h2>People make the <em>value.</em></h2><p class="sub">The rules decide which AI should exist. People decide whether it pays off.</p>
+  <ol class="moves">
+    <li><b>Train before access.</b> Five hours, including where AI fails.</li>
+    <li><b>Plan the saved time.</b> Every use case says where the hours go.</li>
+    <li><b>Give every use case an owner</b> who changes the process.</li>
+    <li><b>Talk about jobs early.</b> Fear makes people hide their gains.</li>
+    <li><b>Measure, don't ask.</b> Usage after 8 weeks, money after 3–12 months.</li>
+  </ol>
+<div class="foot"><span>BCG 2025 · EU AI Act Article 4 (AI literacy)</span><span>10</span></div></section><section class="p "><p class="pill">In one page</p><h2>Five things to <em>remember.</em></h2>
+  <ol class="takeaways">
+    <li><b>Most AI isn't a project.</b> It comes with your software. Govern that too.</li>
+    <li><b>Time saved is not value.</b> Only work that gets better counts.</li>
+    <li><b>Ask nine questions</b> before anyone builds.</li>
+    <li><b>Value comes late.</b> Measure usage first, money later.</li>
+    <li><b>Invest in people</b> as much as in licences.</li>
+  </ol>
+  <div class="grow"></div>
+  <div class="cta"><div><b>Try the test case live</b><span>github.com/YOUR-USER/ai-portfolio-cockpit</span></div><p>→</p></div>
+<div class="foot"><span></span><span>11</span></div></section><section class="p refs"><p class="pill">Sources</p><h3>Where the numbers come from</h3><ol><li>Zylo (2026), SaaS Management Index. <span>https://zylo.com/news/2026-saas-management-index</span></li><li>Gartner (2024), poll on GenAI in software products, via Accounting Today. <span>https://accountingtoday.com/news/80-of-software-vendors-to-offer-gen-ai-by-2026-up-from-1-last-year-says-gartner-poll</span></li><li>Gartner (2025), 40 % of enterprise apps will feature AI agents by 2026. <span>https://www.gartner.com/en/newsroom/press-releases/2025-08-26-gartner-predicts-40-percent-of-enterprise-apps-will-feature-task-specific-ai-agents-by-2026-up-from-less-than-5-percent-in-2025</span></li><li>BCG (2024), Where's the Value in AI?. <span>https://media-publications.bcg.com/BCG-Wheres-the-Value-in-AI.pdf</span></li><li>McKinsey (2025), The state of AI in 2025. <span>https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai-2025</span></li><li>Gartner (2024), 30 % of GenAI projects abandoned after proof of concept. <span>https://www.gartner.com/en/newsroom/press-releases/2024-07-29-gartner-predicts-30-percent-of-generative-ai-projects-will-be-abandoned-after-proof-of-concept-by-end-of-2025</span></li><li>RAND (2024), The Root Causes of Failure for AI Projects. <span>https://www.rand.org/pubs/research_reports/RRA2680-1.html</span></li><li>UK Government Digital Service (2025), Microsoft 365 Copilot Experiment. <span>https://www.gov.uk/government/publications/microsoft-365-copilot-experiment-cross-government-findings-report</span></li><li>Noy & Zhang (2023), Experimental evidence on the productivity effects of generative AI, Science. <span>https://economics.mit.edu/sites/default/files/inline-files/Noy_Zhang_1_0.pdf</span></li><li>UK Department for Business and Trade (2025), Copilot pilot evaluation. <span>https://www.gov.uk/government/publications/microsoft-365-copilot-pilot-dbt-evaluation-report</span></li><li>Humlum & Vestergaard (2025), Large Language Models, Small Labor Market Effects. <span>https://bfi.uchicago.edu/working-paper/large-language-models-small-labor-market-effects/</span></li><li>BetterUp Labs and Stanford Social Media Lab (2025), AI-generated workslop, Harvard Business Review. <span>https://www.betterup.com/workslop</span></li><li>BCG (2025), AI at Work: Momentum Builds, but Gaps Remain. <span>https://www.bcg.com/publications/2025/ai-at-work-momentum-builds-but-gaps-remain</span></li><li>BCG (2026), AI is reshaping jobs faster than companies are reshaping work. <span>https://www.bcg.com/press/3june2026-ai-reshaping-jobs-faster-than-companies-reshaping-work</span></li><li>David (1990), The Dynamo and the Computer, American Economic Review. <span>https://ideas.repec.org/p/cla/levarc/115.html</span></li><li>Brynjolfsson, Rock & Syverson (2021), The Productivity J-Curve. <span>https://www.nber.org/papers/w25148</span></li><li>EU AI Act, Article 4: AI literacy. <span>https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-4</span></li></ol><p class="fine">Forecasts and surveys use different samples and definitions. They show direction, not exact counts. EU AI Act points are simplified and not legal advice. Fictiva Group is fictional.</p><div class="foot"><span></span><span>12</span></div></section></body></html>
