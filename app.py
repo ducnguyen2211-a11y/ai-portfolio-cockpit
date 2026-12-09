@@ -102,7 +102,7 @@ st.html('<p class="lede">Every division at Fictiva Group is building something w
         '<p class="fine">Fictional company, invented data. EU AI Act classification simplified, not legal advice.</p>')
 
 tab_overview, tab_check, tab_dupes, tab_embedded, tab_matrix, tab_model = st.tabs(
-    ["Portfolio", "Check your idea", "Duplicates", "AI inside bought tools", "Value vs data", "Operating model"])
+    ["Portfolio", "Check your idea", "Duplicates", "AI in SAP, Microsoft & co.", "Value vs data", "Operating model"])
 
 # --- Portfolio -----------------------------------------------------------------
 with tab_overview:
@@ -275,7 +275,7 @@ with tab_check:
 
     st.markdown("#### 2. Request support or funding")
     with st.form("idea", border=False):
-        name = st.text_input("What's the idea?", "AI that summarizes our weekly sales dashboard")
+        name = st.text_input("What's the idea?", placeholder="e.g. AI that writes a short brief of my emails")
         c = st.columns(2, gap="large")
         division = c[0].selectbox("Which division asks?", sorted(df.division.unique()))
         metric = c[1].text_input("How will you measure success?", placeholder="e.g. hours of manual reporting per week",
@@ -285,26 +285,35 @@ with tab_check:
                     "Sort or route emails and tickets": "email_triage", "Summarize a dashboard or report": "dashboard_summary",
                     "Screen job applicants": "cv_screening", "Assess creditworthiness": "credit_decision",
                     "Meeting notes, transcription, coding help": "meeting_assistant", "Something else": "other"}
-        cap_label = st.selectbox("What kind of solution is it?", list(cap_opts), index=5)
+        cap_label = st.selectbox("What kind of solution is it?", list(cap_opts), index=len(cap_opts) - 1)
         c = st.columns(2, gap="large")
-        task_opts = {"Summarize or comment on numbers that already sit in tables": "reporting",
-                     "Mostly known formats or patterns, a few exceptions": "rules_mostly",
-                     "Understand or write free text": "language",
-                     "Predict a number or outcome from historical data": "prediction",
-                     "Generic productivity task many tools already solve": "commodity"}
-        task = c[0].radio("What does the work actually involve?", list(task_opts))
-        who_opts = {"Internal employees only, low stakes": "internal_low",
-                    "Customers interact with it or see its output": "customer_facing",
-                    "It influences decisions about applicants or employees": "hr_employment",
-                    "It influences credit or financial decisions about people": "credit",
-                    "It analyses employees' emotions": "emotion_workplace"}
-        who = c[1].radio("Who is affected?", list(who_opts))
+        task_opts = {"Explain numbers we already have in reports": "reporting",
+                     "Read standard documents, like invoices or forms": "rules_mostly",
+                     "Read or write free text": "language",
+                     "Predict something, like demand or delays": "prediction",
+                     "Everyday office help: emails, notes, summaries": "commodity"}
+        task = c[0].radio("What should the AI do?", list(task_opts))
+        who_opts = {"Only our own team": "internal_low",
+                    "Customers": "customer_facing",
+                    "Job applicants or employees (hiring, reviews)": "hr_employment",
+                    "People applying for a loan or payment plan": "credit",
+                    "Employees, by reading their emotions": "emotion_workplace"}
+        who = c[1].radio("Who is affected by the result?", list(who_opts))
         c = st.columns(3, gap="large")
-        value = c[0].number_input("Estimated value per month (€)", 0, 1_000_000, 1500, step=500,
-                                  help="Saved hours count only if the time goes into paid work.")
-        cost = c[1].number_input("Expected run cost per month (€)", 0, 200_000, 2000, step=500)
-        data = c[2].select_slider("Data readiness", [1, 2, 3, 4, 5], 4,
-                                  help="1 = missing or locked away, 5 = clean and accessible")
+        # Levels, not euros: the rules only need the order of magnitude (see value_score in cockpit.py)
+        value_opts = {"Nice to have, hard to put a number on": 1_000,
+                      "Saves a few people some time each week": 3_000,
+                      "Saves a whole team real time every week": 10_000,
+                      "Changes how a department works": 25_000,
+                      "Brings revenue or avoids big costs": 60_000}
+        value = value_opts[c[0].selectbox("What would it change?", list(value_opts), index=1,
+                                          help="Saved time only counts if it goes into other work.")]
+        cost_opts = {"Switch on a feature in a tool we already pay for": 500,
+                     "Buy a ready-made tool": 2_000,
+                     "Build it with IT or a partner": 8_000}
+        cost = cost_opts[c[1].selectbox("How would you get it?", list(cost_opts), index=1)]
+        data_opts = {"Clean and easy to get": 4, "There, but messy": 2, "Missing or locked away": 1}
+        data = data_opts[c[2].selectbox("Is the data ready?", list(data_opts))]
         submitted = st.form_submit_button("Assess idea", type="primary")
 
     if submitted:
@@ -317,7 +326,7 @@ with tab_check:
 
     if "draft" in st.session_state:
         r = st.session_state.draft
-        cap, value = r["capability"], r["value_eur_month"]
+        cap = r["capability"]
         bucket = BUCKET[r["decision"]]
         st.html(f'<div class="verdict"><span class="tag"><span class="dot" style="background:{COLOR_OF[bucket]}"></span>'
                 f'{bucket}</span><h2>{LABEL[r["decision"]]}</h2><p>{r["reason"]}</p></div>')
@@ -334,7 +343,7 @@ with tab_check:
         if bucket == "Build":
             st.markdown("**Kill criteria for the pilot**, agreed before day one:\n"
                         "- At least 20 % of target users active after 8 weeks\n"
-                        f"- At least €{value * 0.5:,.0f} measured value per month after 3 months (half the estimate)\n"
+                        "- Value measured after 3 months, against the baseline agreed at the start\n"
                         "- For LLM features: at least 90 % pass rate on the evaluation set before launch\n"
                         "- Miss one and the pilot stops or is redesigned. No extension by default.")
 
@@ -348,10 +357,10 @@ with tab_check:
                  "brand": "", "vendor": "", "adoption": None, "description": r["metric"]})
             del st.session_state.draft
 
-        if r["metric"]:
+        if r["metric"] and r["name"].strip():
             st.button("Submit to the register", type="primary", on_click=submit)
         else:
-            st.info("Add a success metric to submit.")
+            st.info("Add the idea and a success metric to submit.")
         st.caption("Demo: submissions stay in this browser session.")
 
     if st.session_state.submitted:

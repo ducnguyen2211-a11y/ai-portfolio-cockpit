@@ -321,7 +321,7 @@ def ask_register(query: str, initiatives: list[dict], embedded: list[dict], top:
     if not q:
         return []
     hits = []
-    for kind, rows, title in (("Own project", initiatives, "name"), ("Bought tool", embedded, "feature")):
+    for kind, rows, title in (("Own project", initiatives, "name"), ("Built into software", embedded, "feature")):
         for r in rows:
             doc = _concepts(" ".join([r[title], r.get("tool", ""), r["description"], r["capability"].replace("_", " ")]))
             score = len(q & doc) + 0.5 * len(q & _concepts(r[title]))   # a match in the title counts extra
