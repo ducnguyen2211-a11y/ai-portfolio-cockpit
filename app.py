@@ -257,10 +257,10 @@ with tab_review:
     reqs = st.session_state.requests
     pre = {r["id"]: assess_request(r, records, leads, r.get("facts")) for r in reqs}
     open_ids = [r["id"] for r in reqs if r["status"] in ("New", "Needs info")]
-    st.markdown(f"Requests from the divisions. The rules suggest, you decide. **{len(open_ids)} open.**")
+    st.markdown(f"Requests from the divisions. **{len(open_ids)} open.**")
     st.dataframe(pd.DataFrame([{
         "ID": r["id"], "Submitted": r["submitted"], "Request": r["name"], "Division": r["division"],
-        "Rules suggest": LABEL[pre[r["id"]]["decision"]], "Risk": pre[r["id"]]["ai_act"],
+        "Risk": pre[r["id"]]["ai_act"],
         "Similar projects": int((df.capability == pre[r["id"]]["capability"]).sum()) if pre[r["id"]]["capability"] != "other" else 0,
         "Missing": ", ".join(pre[r["id"]]["missing"]) or "–", "Status": r["status"]} for r in reversed(reqs)]),
         hide_index=True, use_container_width=True,
@@ -289,9 +289,8 @@ with tab_review:
         if f != f0:
             req["facts"] = f
         r = assess_request(req, records, leads, f)
-        bucket, label = BUCKET[r["decision"]], LABEL[r["decision"]]
-        st.html(f'<div class="verdict"><span class="tag"><span class="dot" style="background:{COLOR_OF[bucket]}"></span>'
-                f'Rules suggest</span><h2>{label}</h2><p>{r["reason"]}</p></div>')
+        label = LABEL[r["decision"]]
+        st.html(f'<div class="verdict"><h2>{label}</h2><p>{r["reason"]}</p></div>')
         c = st.columns(3, gap="large")
         c[0].markdown(f"**Does it need AI?**  \n{r['needs_ai']}")
         c[1].markdown(f"**Right technique**  \n{r['ai_function']}")
@@ -308,11 +307,11 @@ with tab_review:
         with st.form(f"decide_{rid}", border=False):
             act = st.radio("Your decision", ACTIONS, index=ACTIONS.index(r["expected_action"]), horizontal=True)
             note = st.text_area("Reply to the division", NEXT_STEP[label], height=80)
-            why = st.text_input("Why do you decide differently from the rules?",
+            why = st.text_input("Why do you decide differently from the recommendation?",
                                 help="Only needed when your decision differs. These notes show where the rules need work.")
             if st.form_submit_button("Save decision", type="primary"):
                 if act != r["expected_action"] and not why.strip():
-                    st.error("Add a reason when you overrule the rules.")
+                    st.error("Add a reason when you decide differently.")
                 else:
                     req.update(status=STATUS_OF[act], note=note.strip(), override=why.strip())
                     st.rerun()
