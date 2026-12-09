@@ -3,3 +3,4 @@ __pycache__/
 # LinkedIn drafts stay local
 linkedin/
 interview/
+.impeccable/
