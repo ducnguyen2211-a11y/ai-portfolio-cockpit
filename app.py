@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from cockpit import (AI_ACT, COST_FREED, NEEDS_AI, SCENARIOS, SHARED_COMPONENT, assess, assess_portfolio,
-                     DEFAULT_TOOL, EMBEDDED_DECISIONS, GROUP_PLATFORM, find_leads, freed as freed_by,
+                     DEFAULT_TOOL, EMBEDDED_DECISIONS, GROUP_PLATFORM, ask_register, find_leads, freed as freed_by,
                      load, load_embedded, roadmap)
 
 BUCKET = {
@@ -259,8 +259,31 @@ with tab_matrix:
 
 # --- Idea check ----------------------------------------------------------------
 with tab_check:
-    st.markdown("Want support or funding for an AI idea? Every request starts here. Answer the questions, see the "
-                "recommendation, then submit it to the register. No entry in the register, no central budget.")
+    st.markdown("#### 1. Does it already exist?")
+    ask = st.text_input("Describe what you need in your own words", placeholder="e.g. a chatbot that answers return questions",
+                        help="Searches own projects and AI features in bought tools. Plain word matching, no LLM.")
+    if ask:
+        hits = ask_register(ask, df.to_dict("records"), load_embedded())
+        if not hits:
+            st.markdown("Nothing in the register matches. Go ahead with step 2.")
+        else:
+            best = hits[0]
+            where = best.get("tool") or best["division"]
+            lead = leads.get(best["capability"])
+            st.markdown(f"**{len(hits)} matches.** Best match: **{best['title']}** ({where}, {best['status'].lower()})."
+                        + (f" The group is turning this into the **{SHARED_COMPONENT[best['capability']]}**, led by "
+                           f"{df.set_index('id').loc[lead, 'name']}. Ask to join before building your own."
+                           if lead and best["capability"] in SHARED_COMPONENT else
+                           " Talk to its owner before building your own."))
+            st.dataframe(pd.DataFrame([{"Match": h["title"], "Type": h["kind"], "Where": h.get("tool") or h["division"],
+                                        "Status": h["status"], "Decision": LABEL.get(h["decision"], h["decision"]),
+                                        "What it does": h["description"]} for h in hits]),
+                         hide_index=True, use_container_width=True,
+                         column_config={"What it does": st.column_config.TextColumn(width="large")})
+
+    st.markdown("#### 2. Request support or funding")
+    st.markdown("Nothing fits? Answer the questions, see the recommendation, then submit it to the register. "
+                "No entry in the register, no central budget.")
     with st.form("idea", border=False):
         name = st.text_input("What's the idea?", "AI that summarizes our weekly sales dashboard")
         c = st.columns(2, gap="large")

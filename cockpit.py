@@ -284,6 +284,54 @@ def csm_account(tool: str = "CRM Suite") -> dict:
     return {"features": feats, "arr": arr, "at_risk": at_risk, "signals": today, "health": health_score(today)}
 
 
+# --- Ask the register: does this already exist? -----------------------------------
+# ponytail: word overlap plus a small synonym list is enough for ~80 English entries.
+# Embeddings or an LLM pay off once the register has thousands of entries in several languages.
+CONCEPTS = {
+    "chatbot": "chatbot bot assistant chat faq conversation",
+    "return": "return retour refund",
+    "meeting": "meeting call transcri minutes notes recap podcast",
+    "invoice": "invoice bill receipt expense",
+    "document": "document pdf form contract delivery customs extract",
+    "search": "search find knowledge wiki question q&a answer policy archive",
+    "text": "text write writer copy content description article headline newsletter",
+    "email": "email mail ticket inbox rout triage complaint",
+    "forecast": "forecast predict demand eta",
+    "image": "image picture photo visual design",
+    "summary": "summar recap digest commentary report",
+    "code": "code coding developer programming",
+    "hiring": "cv applicant candidate recruit hiring job",
+    "price": "price pricing markdown discount",
+    "sales": "sales revenue",
+    "customer": "customer shopper reader client",
+}
+STOP = set("a an the for of to and or in on with that our we us my it is are be can some something tool ai "
+           "do does have has already any there which who what".split())
+
+
+def _concepts(text: str) -> set[str]:
+    words = {w for w in "".join(c if c.isalnum() or c == "&" else " " for c in text.lower()).split() if w not in STOP}
+    found = {k for k, syn in CONCEPTS.items() for w in words for root in syn.split() if w.startswith(root)}
+    return found | {w.rstrip("s") for w in words if len(w) > 3}
+
+
+def ask_register(query: str, initiatives: list[dict], embedded: list[dict], top: int = 8) -> list[dict]:
+    """Entries that match a plain-language question, best first. Empty if nothing fits."""
+    q = _concepts(query)
+    if not q:
+        return []
+    hits = []
+    for kind, rows, title in (("Own project", initiatives, "name"), ("Bought tool", embedded, "feature")):
+        for r in rows:
+            doc = _concepts(" ".join([r[title], r.get("tool", ""), r["description"], r["capability"].replace("_", " ")]))
+            score = len(q & doc) + 0.5 * len(q & _concepts(r[title]))   # a match in the title counts extra
+            if score >= 1:
+                hits.append({**r, "kind": kind, "title": r[title], "score": score})
+    hits.sort(key=lambda h: -h["score"])
+    best = hits[0]["score"] if hits else 0
+    return [h for h in hits if h["score"] >= best / 2][:top]
+
+
 if __name__ == "__main__":  # self-check
     p = {r["id"]: r for r in assess_portfolio()}
     assert len(p) == 63
@@ -298,6 +346,11 @@ if __name__ == "__main__":  # self-check
     assert p["P04"]["decision"] == "Go"
     assert p["M07"]["decision"] == "Deprioritize"            # AI travel articles: poor ROI
     assert all(r["decision"] in DECISIONS for r in p.values())
+    e_rows, i_rows = load_embedded(), list(p.values())
+    ids = lambda q: [h["id"] for h in ask_register(q, i_rows, e_rows)]
+    assert "F01" in ids("customer chatbot for returns")
+    assert {"E02", "F16"} <= set(ids("something that summarizes meetings"))
+    assert "C06" in ids("read invoices automatically") and ids("zzz qqq") == []
     lo, base, hi = (freed(list(p.values()), SCENARIOS[k]) for k in SCENARIOS)
     assert lo < base < hi and base == sum(r["cost_freed"] for r in p.values())
     print(f"freed/month: {lo:,.0f} | {base:,.0f} | {hi:,.0f}")

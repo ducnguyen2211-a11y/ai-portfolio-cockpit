@@ -63,7 +63,7 @@ The demo has six views:
 | View | Question it answers |
 |---|---|
 | **Portfolio** | What exists, what does it cost, and what should happen with each project? |
-| **Check your idea** | The front door for funding. A division describes its idea and gets a recommendation, the right technique, the EU AI Act risk level and the next step, then submits it to the register |
+| **Check your idea** | The front door. First: does it already exist? A plain-language search across own projects and AI in bought tools. Then the funding request: a division describes its idea and gets a recommendation, the right technique, the EU AI Act risk level and the next step, then submits it to the register |
 | **Duplicates** | Which capabilities are built more than once, and which project should become the shared one? |
 | **AI inside bought tools** | Which AI features came with licensed tools, what do they cost, and which should stay on? |
 | **Value vs data** | Where is value high and data ready, and where is money going into experiments with little return? |
@@ -309,6 +309,11 @@ The demo is the visible part. The work is organizational. The short version:
 - **Intake, not surveys.** Divisions that want central support or funding submit their idea through *Check your idea*.
   The recommendation decides the path: seed funding, access to an existing solution, a group licence, the BI team or
   legal review. Every request becomes a register entry, so the register stays current without a yearly census.
+- **Ask before you build.** Most duplicates happen because nobody knew the solution existed. The first step of
+  *Check your idea* searches the register in plain language. It is word matching with a short synonym list, not an
+  LLM, because the cockpit's own rule applies to itself: for about 80 entries in one language, a search does the job.
+  Embeddings or an LLM pay off at thousands of entries in several languages, and even then the AI only finds entries.
+  It never decides funding, and it must never show a project the person asking is not allowed to see.
 
 ### Where this sits next to other disciplines
 
