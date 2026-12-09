@@ -100,7 +100,7 @@ leads = find_leads(raw)
 st.title("AI Portfolio Cockpit")
 st.html('<p class="lede">Every division at Fictiva Group is building something with AI. '
         'This cockpit shows which of it should exist.</p>'
-        '<p class="fine">Fictional company, invented data. EU AI Act classification simplified, not legal advice.</p>')
+        '<p class="fine">Fictional company, invented data, deliberately simplified. The point: everyone wants AI, but it only pays off in the right places. EU AI Act classification simplified, not legal advice.</p>')
 
 tab_review, tab_request, tab_overview, tab_dupes, tab_embedded, tab_matrix, tab_model = st.tabs(
     ["Review queue", "New request", "Portfolio", "Duplicates", "AI in SAP, Microsoft & co.", "Value vs data",
@@ -427,6 +427,19 @@ of training use AI far more. So access to the group assistant comes with a five-
 the AI literacy duty in Article 4 of the EU AI Act), every shared component comes with training in the real workflow,
 and every use case says up front where the saved time goes. Electricity paid off once factories were redesigned and
 workers had learned new skills, not when the motor was swapped.
+
+#### Keeping the numbers honest
+Every number in this cockpit is an estimate until it is measured, and it goes stale. So the register needs upkeep:
+
+- **One owner per entry.** Entries not confirmed for a quarter are flagged. No owner, no budget.
+- **Cost from the bill, not from a form.** All model calls run through the LLM gateway, tagged by project. Tokens,
+  cost per month and cost per active user come from there automatically. Licence seats come from the vendor portal.
+- **Use from telemetry.** Active users and calls per week come from logs, not from surveys.
+- **Value against a baseline.** The starting point is agreed before the pilot. After three months: compare with the
+  baseline, or with a team that does not use the tool yet. Hard numbers where they exist (handling time, error rate,
+  share solved without an agent), otherwise a short user survey, clearly marked as soft.
+- **Re-estimate every quarter.** Value and cost are reviewed in the portfolio review. An estimate that was never
+  measured expires.
 
 #### Rollout
 1. **Days 0–90, AI census.** Every initiative goes into the register. No judging, no banning.

@@ -10,6 +10,9 @@ A case study on AI portfolio governance in a large, decentralized group, with a 
 
 > **Fictiva Group is fictional.** All initiatives, brands, vendors and numbers are invented. The patterns reflect
 > what typically happens in large enterprises. EU AI Act classification is simplified and not legal advice.
+>
+> **The cockpit is deliberately simplified.** It does not claim to calculate the value of AI exactly. It shows one
+> thing: everyone wants AI, but it only pays off in the right places, and a group needs a simple way to find them.
 
 ---
 
@@ -317,6 +320,11 @@ The demo is the visible part. The work is organizational. The short version:
   entry. The demo implements the retrieval step with keyword matching and shows the entries directly, so it runs
   without an API key. Production would retrieve by embeddings, which also handles other languages and loose wording.
   The AI only finds entries. It never decides funding, and it never shows a project the person asking may not see.
+- **Keep the numbers honest.** A register is only as good as its upkeep. Every entry has an owner, and entries not
+  confirmed for a quarter are flagged. Cost comes from the bill: all model calls run through the LLM gateway, tagged
+  by project, so token use, cost per month and cost per active user are measured, not asked for. Active users come
+  from logs. Value is measured against the baseline agreed before the pilot, or against a team that does not use the
+  tool yet, and re-estimated in every quarterly review. An estimate that was never measured expires.
 
 ### Where this sits next to other disciplines
 
