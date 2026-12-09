@@ -99,9 +99,7 @@ leads = find_leads(raw)
 st.title("AI Portfolio Cockpit")
 st.html('<p class="lede">Every division at Fictiva Group is building something with AI. '
         'This cockpit shows which of it should exist.</p>'
-        '<p class="fine">Fictiva Group is fictional: 6 divisions, 25 brands, 40,000 employees, all data invented. '
-        'The patterns reflect typical large-enterprise structures. EU AI Act classification is simplified '
-        'and not legal advice.</p>')
+        '<p class="fine">Fictional company, invented data. EU AI Act classification simplified, not legal advice.</p>')
 
 tab_overview, tab_check, tab_dupes, tab_embedded, tab_matrix, tab_model = st.tabs(
     ["Portfolio", "Check your idea", "Duplicates", "AI inside bought tools", "Value vs data", "Operating model"])
@@ -153,13 +151,11 @@ with tab_overview:
                        "ai_act": "EU AI Act risk", "value_measured": "Value measured",
                        "reason": st.column_config.TextColumn("Why", width="large")})
     new = len(st.session_state.submitted)
-    st.caption(f"{len(view)} of {len(reg)} projects" + (f", including {new} submitted in this session" if new else "")
-               + ". Hover a cell in the Why column to read the full reason.")
+    st.caption(f"{len(view)} of {len(reg)} projects" + (f", {new} submitted in this session" if new else ""))
 
 # --- Duplicates ----------------------------------------------------------------
 with tab_dupes:
-    st.markdown("Different divisions keep building the same capability, each with its own vendor. "
-                "Each group below becomes one shared component. Divisions keep their own content and tone of voice.")
+    st.markdown("Same capability, built several times. Each group becomes one shared component.")
     for cap, lead in sorted(leads.items(), key=lambda kv: -(df.capability == kv[0]).sum()):
         g = df[df.capability == cap]
         vendors = g.vendor.replace("", pd.NA).dropna().nunique()
@@ -184,9 +180,7 @@ with tab_embedded:
     em["capability_label"] = em.capability.map(CAP_LABEL)
     em_spend, em_freed = em.monthly_cost_eur.sum(), em.cost_freed.sum()
     unreviewed = ((em.status == "On by default") & (em.reviewed != "yes")).sum()
-    st.markdown("SAP, ServiceNow, Salesforce, Adobe, Notion, Microsoft: every licensed tool now ships its own AI. "
-                "It arrives with an update, often switched on, with its cost hidden in the contract. "
-                "Nobody applied for it, so nobody registered it.")
+    st.markdown("Every licensed tool now ships its own AI, often switched on by an update. Nobody applied for it.")
     k = st.columns(4)
     k[0].metric("AI features in licensed tools", len(em), f"across {em.tool.nunique()} tools", delta_color="off", delta_arrow="off")
     k[1].metric("Switched on without review", unreviewed, "came with an update", delta_color="off", delta_arrow="off")
@@ -216,7 +210,6 @@ with tab_embedded:
                 + ", ".join(f"{CAP_LABEL[c].lower()} → {t}" for c, t in DEFAULT_TOOL.items()) + ".")
 
     st.subheader("Register and renewal calendar")
-    st.caption("Sorted by contract renewal. The renewal date is the moment to cancel, renegotiate or consolidate.")
     st.dataframe(em.sort_values("renewal")[["renewal", "tool", "feature", "pricing", "status", "monthly_cost_eur",
                                             "adoption", "cost_per_active_user", "decision", "reason"]],
                  hide_index=True, use_container_width=True, height=420,
@@ -240,8 +233,7 @@ with tab_embedded:
 
 # --- Value matrix --------------------------------------------------------------
 with tab_matrix:
-    st.markdown("Top right is where the money should go: high value and data that is ready to use. "
-                "The bottom holds expensive experiments with little value. Bubble size shows monthly cost.")
+    st.markdown("Top right: high value, ready data. Bubble size: monthly cost.")
     m = df.assign(x=df.data_readiness + df.id.map(lambda s: (zlib.crc32(s.encode()) % 100) / 100 * 0.5 - 0.25),
                   size=df.monthly_cost_eur.clip(lower=300))
     scatter = (alt.Chart(m).mark_point(filled=True, opacity=0.85, stroke="white", strokeWidth=1.5)
@@ -261,11 +253,11 @@ with tab_matrix:
 with tab_check:
     st.markdown("#### 1. Does it already exist?")
     ask = st.text_input("Describe what you need in your own words", placeholder="e.g. a chatbot that answers return questions",
-                        help="Searches own projects and AI features in bought tools. Plain word matching, no LLM.")
+                        help="Retrieval step of a RAG design. The demo uses keyword matching.")
     if ask:
         hits = ask_register(ask, df.to_dict("records"), load_embedded())
         if not hits:
-            st.markdown("Nothing in the register matches. Go ahead with step 2.")
+            st.markdown("No match. Go to step 2.")
         else:
             best = hits[0]
             where = best.get("tool") or best["division"]
@@ -282,14 +274,12 @@ with tab_check:
                          column_config={"What it does": st.column_config.TextColumn(width="large")})
 
     st.markdown("#### 2. Request support or funding")
-    st.markdown("Nothing fits? Answer the questions, see the recommendation, then submit it to the register. "
-                "No entry in the register, no central budget.")
     with st.form("idea", border=False):
         name = st.text_input("What's the idea?", "AI that summarizes our weekly sales dashboard")
         c = st.columns(2, gap="large")
         division = c[0].selectbox("Which division asks?", sorted(df.division.unique()))
         metric = c[1].text_input("How will you measure success?", placeholder="e.g. hours of manual reporting per week",
-                                 help="Agreed before the start. Without a metric there is no funding.")
+                                 help="No metric, no funding.")
         cap_opts = {"Chatbot for customers": "customer_chatbot", "Read documents (invoices, forms …)": "document_extraction",
                     "Generate texts": "content_generation", "Search internal knowledge": "knowledge_search",
                     "Sort or route emails and tickets": "email_triage", "Summarize a dashboard or report": "dashboard_summary",
@@ -311,10 +301,10 @@ with tab_check:
         who = c[1].radio("Who is affected?", list(who_opts))
         c = st.columns(3, gap="large")
         value = c[0].number_input("Estimated value per month (€)", 0, 1_000_000, 1500, step=500,
-                                  help="Extra revenue, avoided cost, or hours saved × hourly cost. Hours saved only count if the time goes into work that pays. If you can't estimate it, that's an answer too.")
+                                  help="Saved hours count only if the time goes into paid work.")
         cost = c[1].number_input("Expected run cost per month (€)", 0, 200_000, 2000, step=500)
         data = c[2].select_slider("Data readiness", [1, 2, 3, 4, 5], 4,
-                                  help="1 = data doesn't exist or is locked away, 5 = clean, accessible, owned")
+                                  help="1 = missing or locked away, 5 = clean and accessible")
         submitted = st.form_submit_button("Assess idea", type="primary")
 
     if submitted:
@@ -361,9 +351,8 @@ with tab_check:
         if r["metric"]:
             st.button("Submit to the register", type="primary", on_click=submit)
         else:
-            st.info("Add how you will measure success, then assess again to submit.")
-        st.caption("Demo: submissions stay in this browser session. In a company they would land in the register "
-                   "database and in the division's funding request.")
+            st.info("Add a success metric to submit.")
+        st.caption("Demo: submissions stay in this browser session.")
 
     if st.session_state.submitted:
         last = st.session_state.submitted[-1]
@@ -381,12 +370,10 @@ with tab_model:
     kept = df.decision.isin(["Scale (shared component)", "Go", "Strategic bet", "Fix data first"]).sum()
     vendors = df.vendor.replace({"": pd.NA, "In-house": pd.NA}).dropna().nunique()
     st.subheader("Federated, not centralized")
-    st.markdown("In a group with autonomous divisions, central control gets bypassed. A small central team sets "
-                "the red lines and offers reusable components. Divisions decide what to build.")
+    st.markdown("Divisions decide what to build. A small central team sets red lines and offers shared components.")
     kpis = st.container()
     with st.expander("Adjust the savings assumptions"):
-        st.markdown("Stopped work frees its full cost. The other shares are estimates. The defaults are the base case; "
-                    f"across a conservative and an optimistic set the saving ranges from €{lo:,.0f} to €{hi:,.0f} per month.")
+        st.markdown(f"Stopped work frees its full cost, the rest are estimates. Range: €{lo:,.0f} to €{hi:,.0f} a month.")
         a = st.columns(3, gap="large")
         shares = {"Merge": a[0].slider("Merge: cost freed", 0, 100, int(COST_FREED["Merge"] * 100), 5, format="%d%%",
                                        help="Divisions keep content and tone, so part of the cost stays."),
@@ -438,8 +425,6 @@ workers had learned new skills, not when the motor was swapped.
 3. **Months 6–12, reuse.** Shared components in the order of the roadmap below, baseline training for all users, AI champions in every division, quarterly portfolio review.
 """)
     st.markdown("#### What the freed budget builds")
-    st.html('<p class="fine">Proven value and ready data first, dependencies before spend. '
-                'The chatbot has the highest spend but goes last: it needs knowledge search, and that data is not ready.</p>')
     st.dataframe(pd.DataFrame(roadmap(df.to_dict("records")))[
                      ["wave", "component", "teams_today", "spend_today", "value_estimate", "data_readiness", "mvp", "north_star"]],
                  hide_index=True, use_container_width=True,

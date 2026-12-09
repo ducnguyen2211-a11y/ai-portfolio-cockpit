@@ -285,8 +285,8 @@ def csm_account(tool: str = "CRM Suite") -> dict:
 
 
 # --- Ask the register: does this already exist? -----------------------------------
-# ponytail: word overlap plus a small synonym list is enough for ~80 English entries.
-# Embeddings or an LLM pay off once the register has thousands of entries in several languages.
+# The retrieval step of a RAG design. ponytail: word overlap plus a synonym list stands in for embedding search;
+# production would retrieve by embeddings and let an LLM answer from the retrieved entries, citing them.
 CONCEPTS = {
     "chatbot": "chatbot bot assistant chat faq conversation",
     "return": "return retour refund",

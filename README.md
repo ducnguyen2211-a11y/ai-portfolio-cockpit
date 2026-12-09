@@ -63,7 +63,7 @@ The demo has six views:
 | View | Question it answers |
 |---|---|
 | **Portfolio** | What exists, what does it cost, and what should happen with each project? |
-| **Check your idea** | The front door. First: does it already exist? A plain-language search across own projects and AI in bought tools. Then the funding request: a division describes its idea and gets a recommendation, the right technique, the EU AI Act risk level and the next step, then submits it to the register |
+| **Check your idea** | The front door. First: does it already exist? Ask the register in plain language (the retrieval step of a RAG design). Then the funding request: a division describes its idea and gets a recommendation, the right technique, the EU AI Act risk level and the next step, then submits it to the register |
 | **Duplicates** | Which capabilities are built more than once, and which project should become the shared one? |
 | **AI inside bought tools** | Which AI features came with licensed tools, what do they cost, and which should stay on? |
 | **Value vs data** | Where is value high and data ready, and where is money going into experiments with little return? |
@@ -310,10 +310,11 @@ The demo is the visible part. The work is organizational. The short version:
   The recommendation decides the path: seed funding, access to an existing solution, a group licence, the BI team or
   legal review. Every request becomes a register entry, so the register stays current without a yearly census.
 - **Ask before you build.** Most duplicates happen because nobody knew the solution existed. The first step of
-  *Check your idea* searches the register in plain language. It is word matching with a short synonym list, not an
-  LLM, because the cockpit's own rule applies to itself: for about 80 entries in one language, a search does the job.
-  Embeddings or an LLM pay off at thousands of entries in several languages, and even then the AI only finds entries.
-  It never decides funding, and it must never show a project the person asking is not allowed to see.
+  *Check your idea* lets anyone ask the register in plain language. It is designed as **RAG** (retrieval-augmented
+  generation): retrieve the matching register entries, then let an LLM answer only from them, with a link to each
+  entry. The demo implements the retrieval step with keyword matching and shows the entries directly, so it runs
+  without an API key. Production would retrieve by embeddings, which also handles other languages and loose wording.
+  The AI only finds entries. It never decides funding, and it never shows a project the person asking may not see.
 
 ### Where this sits next to other disciplines
 
