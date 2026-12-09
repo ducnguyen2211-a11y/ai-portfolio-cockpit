@@ -173,14 +173,15 @@ P.append(page("", head("08 · Put to the test", "63 AI projects. <em>19</em> wor
     "Fictiva Group is fictional. Data, rules and a live demo are open source.", 9))
 
 P.append(page("blue", head("09 · What makes it work", "People make the <em>value.</em>",
-                           "The rules decide which AI should exist.<br>People decide whether it pays off.") + """
+                           "The nine questions decide which AI gets built.<br>Whether it pays off depends on the people using it.") + """
   <ol class="moves">
-    <li><b>Train before access.</b> Five hours, including where AI fails.</li>
-    <li><b>Plan the saved time.</b> Every use case says where the hours go.</li>
-    <li><b>Give every use case an owner</b> who changes the process.</li>
-    <li><b>Talk about jobs early.</b> Fear makes people hide their gains.</li>
-    <li><b>Measure, don't ask.</b><br>Usage after 8&nbsp;weeks, money after 3–12&nbsp;months.</li>
+    <li><b>Train people before they get the tool.</b><br>Five hours turn most people into regular users.<br>Include where AI gets things wrong.</li>
+    <li><b>Decide where the saved time goes.</b><br>Say 30 minutes a day saved on reports go into customer calls. Unplanned, the time just disappears.</li>
+    <li><b>Give every AI project one responsible person.</b><br>Not to run the tool, but to change how the team works.</li>
+    <li><b>Talk openly about jobs.</b><br>People who fear for their job hide how much time AI saves them.</li>
+    <li><b>Count, don't ask.</b><br>After 8&nbsp;weeks: who really uses it?<br>After 3–12&nbsp;months: did it pay off?</li>
   </ol>
+  <p class="punch">A tool nobody learned to use is a cost.<br>Trained people turn it into value.</p>
 """, "BCG 2025 · EU AI Act Article 4 (AI literacy)", 10))
 
 P.append(page("", head("In one page", "Five things to <em>remember.</em>") + """
