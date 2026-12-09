@@ -251,7 +251,7 @@ The cockpit maps every capability to the technique that fits it, instead of "put
 | Meeting notes, coding help | Off-the-shelf tool with enterprise data protection |
 
 The cascade pattern (rules first, small model next, large model and human last) is worked out in detail in my
-companion project [llm-cascade-triage](https://github.com/YOUR-USER/llm-cascade-triage).
+companion project [llm-cascade-triage](https://github.com/ducnguyen2211-a11y/llm-cascade-triage).
 
 ## Assumptions
 

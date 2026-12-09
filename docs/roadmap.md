@@ -27,7 +27,7 @@ Three rules decided the order:
    chatbot is only as good as the knowledge behind it, and that data scores 2.3 of 5. Building it first would repeat
    the mistake seven times over.
 3. **Small and proven is a quick win.** The triage cascade costs little and is already working. It is the pattern
-   from my [LLM cascade triage](https://github.com/YOUR-USER/llm-cascade-triage) project: rules first, a small model
+   from my [LLM cascade triage](https://github.com/ducnguyen2211-a11y/llm-cascade-triage) project: rules first, a small model
    second, a large model only when needed.
 
 ## Each component as a product
