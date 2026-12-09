@@ -192,7 +192,7 @@ P.append(page("", head("In one page", "Five things to <em>remember.</em>") + """
     <li><b>Invest in people</b> as much as in licences.</li>
   </ol>
   <div class="grow"></div>
-  <div class="cta"><div><b>Try the test case live</b><span>github.com/ducnguyen2211-a11y/ai-portfolio-cockpit</span></div><p>→</p></div>
+  <a class="cta" href="https://github.com/ducnguyen2211-a11y/ai-portfolio-cockpit"><div><b>Try the test case live</b><span>github.com/ducnguyen2211-a11y/ai-portfolio-cockpit</span></div><p>→</p></a>
 """, "", 11))
 
 P.append(page("refs", '<p class="pill">Sources</p><h3>Where the numbers come from</h3><ol>'

@@ -75,7 +75,7 @@ h3 { font-size: 22pt; letter-spacing: -0.02em; margin-bottom: 14pt; }
 .moves b { color: var(--on); }
 .takeaways b { color: var(--ink); }
 
-.cta { background: var(--blue); color: var(--on); border-radius: 20pt; padding: 18pt 22pt; display: flex; justify-content: space-between;
+.cta { text-decoration: none; background: var(--blue); color: var(--on); border-radius: 20pt; padding: 18pt 22pt; display: flex; justify-content: space-between;
        align-items: center; }
 .cta b { display: block; font-size: 20pt; letter-spacing: -0.02em; }
 .cta span { display: block; font-size: 12.5pt; opacity: .75; margin-top: 3pt; }
