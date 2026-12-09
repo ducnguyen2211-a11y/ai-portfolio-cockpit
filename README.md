@@ -4,7 +4,7 @@
 
 A case study on AI portfolio governance in a large, decentralized group, with a clickable demo.
 
-**[Open the live demo →](https://YOUR-APP.streamlit.app)** · [Operating model](docs/operating-model.md) · [CSM case](docs/csm-case.md)
+**[Open the live demo →](https://YOUR-APP.streamlit.app)** · [Operating model](docs/operating-model.md) · [Roadmap](docs/roadmap.md) · [CSM case](docs/csm-case.md)
 
 ![AI Portfolio Cockpit, portfolio view](docs/img/portfolio.png)
 
@@ -64,6 +64,11 @@ What the assessment found:
 - **4 red lines** under the EU AI Act: emotion analytics in meetings (prohibited, Art. 5), CV screening,
   credit decisions and driver performance scoring (high-risk, Annex III). These are not "stopped forever" but taken
   out of division-level development and into a governed process.
+
+**What the freed budget builds.** Cutting is half the job. The [roadmap](docs/roadmap.md) puts the five shared
+components in order: document AI and the triage cascade first (proven value, ready data), knowledge search and content
+generation next, the customer chatbot last, because it depends on knowledge search and its data is not ready. Each
+component has users, an MVP, a north star metric and a kill criterion.
 
 ## Embedded AI: the AI nobody applied for
 
@@ -187,6 +192,43 @@ consistent on this.
 3. **Redesign, not swap.** Putting an LLM on top of an old process is the steam-engine swap. Shared components only pay off when the process around them changes.
 4. **Measure, don't ask.** Self-reported speedups are unreliable (METR). The register asks for a metric, not a feeling.
 
+## Evidence: people make the value
+
+AI does not create value on its own. People who work differently with it do. The tool is the easy part.
+
+- **Training decides usage.** Only 36 % of over 10,000 surveyed employees felt adequately trained. Those with at least
+  five hours of training and in-person coaching used AI regularly far more often
+  ([BCG AI at Work, 2025](https://www.bcg.com/publications/2025/ai-at-work-momentum-builds-but-gaps-remain)).
+- **Saved time needs a plan.** 66 % of regular frontline AI users got little or no guidance on what to do with the time
+  saved, and more than half did not move it into more valuable work
+  ([BCG AI at Work, 2026](https://www.bcg.com/press/3june2026-ai-reshaping-jobs-faster-than-companies-reshaping-work)).
+  This is the missing link between "3 % time saved" and "no effect on earnings".
+- **People must know where AI fails.** Outside what the model handles well, consultants with AI were 19 percentage points
+  less likely to be correct (Dell'Acqua et al.). Knowledge workers who trust AI more report thinking less critically
+  about its output (Microsoft Research and Carnegie Mellon, 2025; self-reported, 319 workers,
+  [summary](https://www.theregister.com/2025/02/11/microsoft_study_ai_critical_thinking/)).
+- **The least experienced gain most.** New support agents improved most, because the assistant passed on what the best
+  agents do (Brynjolfsson, Li & Raymond). AI can spread know-how, if people are taught to use it.
+- **It is a legal duty.** Article 4 of the EU AI Act asks companies using AI to take measures for their staff's AI
+  literacy. It applies since February 2025; later amendments soften the wording
+  ([EU AI Act Service Desk](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-4)).
+
+### What industrialisation teaches
+
+Analogies are not proof. But every general purpose technology so far followed the same pattern, and it is usually the
+people side that decides the pace.
+
+| Then | Now | What the cockpit does |
+|---|---|---|
+| Factories swapped steam engines for electric motors and gained little. Productivity rose only once the shop floor was redesigned around electricity, decades later ([David, 1990](https://ideas.repec.org/p/cla/levarc/115.html)). | An LLM on top of an old process. | Every use case needs a process owner who changes the workflow, not only someone who runs the tool. |
+| Factories first ran their own power plants, then bought electricity from utilities over a grid ([Carr, 2008](https://www.technologyreview.com/2008/02/19/221670/the-digital-utility/)). | Every division runs its own models, vendors and contracts. | Models and gateway become a group utility. What is built on top stays in the divisions. |
+| Power loom weavers gained from new machines only once they had learned new skills on the job. It took decades before a market for those skills paid off ([Bessen, 2015](https://yalebooks.yale.edu/9780300195668/learning-by-doing)). | Licences are bought, training is not. | Five-hour baseline training before access, role-based training per shared component, a training KPI. |
+| In Britain, output per worker grew from about 1790 to 1840 while real wages stood still: "Engels' pause" ([Allen, 2009](https://www.nuffield.ox.ac.uk/Users/Allen/engelspause.pdf); Crafts, 2020, finds the gap smaller). | Employees wonder who gets the saved time. | Say early what happens with saved time, agreed with the works council. Measure use, not individual performance. |
+| Who gains from a technology is a choice, not a law of nature ([Acemoglu & Johnson, 2023](https://shapingwork.mit.edu/power-and-progress)). Automating people away is less valuable than making them more capable ([Brynjolfsson, 2022](https://www.amacad.org/publication/daedalus/turing-trap-promise-peril-human-artificial-intelligence)). | Use cases framed as headcount cuts. | Intake prefers use cases that augment people. They keep the know-how in the company and meet less resistance. |
+
+One difference matters: AI is software. It needs no new factories, so the lag can be shorter than with electricity.
+It is not zero, because the slow parts were always skills and processes, and those have not become faster.
+
 ## Which AI technique fits which problem
 
 The cockpit maps every capability to the technique that fits it, instead of "put an LLM on it":
@@ -251,7 +293,8 @@ app.py                  Streamlit demo (six views)
 cockpit.py              Assessment logic: rule ladders for initiatives and embedded AI, EU AI Act class, duplicate leads
 data/initiatives.csv    63 fictional initiatives across 6 divisions
 data/embedded_ai.csv    20 fictional AI features inside licensed tools
-docs/operating-model.md How to run this in a real company
+docs/operating-model.md How to run this in a real company, including people and enablement
+docs/roadmap.md         What the freed budget builds, in which order
 docs/csm-case.md        The same account from the vendor's side
 .streamlit/config.toml  Theme
 ```
@@ -278,11 +321,33 @@ docs/csm-case.md        The same account from the vendor's side
 - Vertice: [SaaS inflation rate](https://www.vertice.one/insights/saas-inflation-rate)
 - EU AI Act: [Article 26, obligations of deployers of high-risk AI systems](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-26)
 - NIST: [AI RMF Core, GOVERN 6](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/) · [NIST AI RMF to ISO/IEC 42001 crosswalk](https://airc.nist.gov/docs/NIST_AI_RMF_to_ISO_IEC_42001_Crosswalk.pdf)
+- BCG (2025): [AI at Work: Momentum Builds, but Gaps Remain](https://www.bcg.com/publications/2025/ai-at-work-momentum-builds-but-gaps-remain) · BCG (2026): [AI is reshaping jobs faster than companies are reshaping work](https://www.bcg.com/press/3june2026-ai-reshaping-jobs-faster-than-companies-reshaping-work)
+- Lee et al., Microsoft Research and Carnegie Mellon (2025): The Impact of Generative AI on Critical Thinking ([summary](https://www.theregister.com/2025/02/11/microsoft_study_ai_critical_thinking/))
+- EU AI Act: [Article 4, AI literacy](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-4) · European Commission: [AI literacy Q&A](https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers)
+- Brynjolfsson (2022): [The Turing Trap](https://www.amacad.org/publication/daedalus/turing-trap-promise-peril-human-artificial-intelligence), Dædalus
+- Acemoglu & Johnson (2023): [Power and Progress](https://shapingwork.mit.edu/power-and-progress)
+- Bessen (2015): [Learning by Doing](https://yalebooks.yale.edu/9780300195668/learning-by-doing)
+- Allen (2009): [Engels' pause](https://www.nuffield.ox.ac.uk/Users/Allen/engelspause.pdf), Explorations in Economic History · Crafts (2020): [Slow Real Wage Growth during the Industrial Revolution](https://repec.cepr.org/repec/cpr/ceprdp/DP14762.pdf)
+- Carr (2008): The Big Switch ([MIT Technology Review on the book](https://www.technologyreview.com/2008/02/19/221670/the-digital-utility/))
 - David (1990): [The Dynamo and the Computer](https://ideas.repec.org/p/cla/levarc/115.html)
 - Brynjolfsson, Rock & Syverson (2021): [The Productivity J-Curve](https://www.nber.org/papers/w25148)
+
+## What I learned
+
+- **The rules were the easy part.** Writing a rule ladder took an afternoon. Deciding who owns the register, who may
+  stop a project and what a division gets in return is where the real work is.
+- **Cutting is not a strategy.** My first version only freed budget. A portfolio needs an answer to "and then what?",
+  which became the [roadmap](docs/roadmap.md).
+- **People were missing at first.** I wrote "people and process are 70 % of the problem" and then answered it with
+  rules. The [people section](docs/operating-model.md#5-people-the-value-is-in-how-people-work) fixes that.
+- **The shakiest assumption is value.** Every decision that uses estimated value would change with better data. That is
+  why estimates only rank and measured value replaces them after three months.
 
 ## Limitations
 
 - EU AI Act classes are simplified to four buckets and assigned by risk domain. A real assessment needs legal review per use case.
 - The rule thresholds (20 % adoption, data readiness ≤ 2, value bands) are defaults to discuss, not universal truths.
-- Value and cost per initiative are invented. In a real census they are the hardest data to get, and the most important.
+- Value and cost per initiative are invented. In a real census they are the hardest data to get, and the most important
+  ([how the census works](docs/operating-model.md#ai-census-where-the-numbers-come-from)).
+- Two rules use estimated value, which the README itself calls unreliable. Estimates only rank pilots and expire after
+  three months ([why](docs/operating-model.md#estimated-value-is-a-ranking-not-a-number)).

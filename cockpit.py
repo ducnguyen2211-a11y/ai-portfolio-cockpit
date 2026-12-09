@@ -221,6 +221,43 @@ def load_embedded() -> list[dict]:
 
 
 
+# --- Product roadmap: what the freed budget builds -------------------------------
+# Wave order is a product decision: value and data readiness first, dependencies second.
+ROADMAP = [
+    ("document_extraction", "Now", "Highest value, ready data, minimal risk, value already measured in most teams.",
+     "Invoice and delivery note extraction for two divisions, human check below 90 % confidence",
+     "Documents processed without manual touch"),
+    ("email_triage", "Now", "Small and proven. Rules first, a small model second, a large model only when needed.",
+     "Shared triage for support inboxes, routing rules per division",
+     "Tickets routed correctly on first try"),
+    ("knowledge_search", "Next", "Largest user base but weak data and no measured value. Fix the content first. "
+     "The chatbot depends on it.", "Search over cleaned policy and product documents, with sources shown",
+     "Questions answered without a ticket"),
+    ("content_generation", "Next", "Many duplicates, moderate value. One pipeline with brand voice as configuration.",
+     "Product texts for three brands with brand voice and legal check built in",
+     "Texts published without rework"),
+    ("customer_chatbot", "Later", "Highest spend, but needs knowledge search and CRM data first. EU AI Act "
+     "transparency applies.", "Chatbot for one brand on top of knowledge search and a CRM connector",
+     "Conversations resolved without an agent"),
+]
+
+
+def roadmap(assessed: list[dict] | None = None) -> list[dict]:
+    """One row per shared component, with today's duplicates, spend and estimated value from the register."""
+    assessed = assessed or assess_portfolio()
+    rows = []
+    for cap, wave, why, mvp, metric in ROADMAP:
+        same = [i for i in assessed if i["capability"] == cap]
+        rows.append({"component": SHARED_COMPONENT[cap], "wave": wave, "teams_today": len(same),
+                     "divisions": len({i["division"] for i in same}),
+                     "spend_today": sum(i["monthly_cost_eur"] for i in same),
+                     "value_estimate": sum(i["value_eur_month"] for i in same),
+                     "measured": sum(i["value_measured"] == "yes" for i in same),
+                     "data_readiness": round(sum(i["data_readiness"] for i in same) / len(same), 1),
+                     "why": why, "mvp": mvp, "north_star": metric})
+    return rows
+
+
 # --- CSM case: the same account seen from the vendor side ----------------------
 HEALTH_WEIGHTS = {"adoption": 0.30, "measured_value": 0.25, "stakeholders": 0.20, "governance_fit": 0.15,
                   "sentiment": 0.10}
@@ -275,6 +312,8 @@ if __name__ == "__main__":  # self-check
     assert e["E19"]["decision"] == e["E20"]["decision"] == "Pilot"
     assert e["E01"]["decision"] == e["E08"]["decision"] == e["E12"]["decision"] == "Activate"
     print(Counter(r["decision"] for r in e.values()).most_common(), sum(r["cost_freed"] for r in e.values()))
+    r = roadmap()
+    assert [x["wave"] for x in r] == ["Now", "Now", "Next", "Next", "Later"] and r[0]["value_estimate"] == 179_000
     a = csm_account()
     assert a["arr"] == 146_400 and a["at_risk"] == 60_000 and a["health"] < 50
     assert health_score(dict.fromkeys(HEALTH_WEIGHTS, 1.0)) == 100

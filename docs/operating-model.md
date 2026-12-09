@@ -43,6 +43,35 @@ Divisions may still go their own way. They then run every review themselves and 
 
 ## 4. Processes
 
+### AI census: where the numbers come from
+
+In the Fictiva case the register is simply there. In reality, getting it is the hardest part of the job.
+No single source is complete, so the census combines five:
+
+| Source | Finds | Misses |
+|---|---|---|
+| Vendor invoices and card spend | Everything someone pays for, including small SaaS tools | Free tiers, embedded AI inside existing licences |
+| Single sign-on and SaaS management data | Who uses which tool, and how often | Tools outside SSO, personal accounts |
+| LLM gateway and cloud logs | Token spend per team, once the gateway exists | Anything that bypasses it |
+| Questionnaire to each division (5 minutes per initiative) | Purpose, owner, value hypothesis, status | What people forget or prefer not to mention |
+| Interviews with division heads and IT leads | Context, politics, the projects nobody wrote down | Scale: it does not work for 25 brands alone |
+
+Two rules make people answer honestly: registering is never a reason to stop something in the first 90 days, and
+budget release later depends on an entry. Value and cost are the weakest fields. Expect ranges, not numbers.
+
+### Estimated value is a ranking, not a number
+
+The cockpit uses estimated value in two rules: "Deprioritize" for low estimates and "Strategic bet" for high ones.
+That looks circular, because the same page says estimates are unreliable. It is a deliberate trade-off:
+
+- **Estimates only rank, they never fund.** They decide which pilot to try first, not how much budget something keeps.
+- **Estimates expire.** After three months the measured value replaces the estimate. A pilot below half its estimate
+  stops or is redesigned (kill criteria below).
+- **Large claims need a second signature.** Above €10,000 per month, a finance partner agrees the metric definition
+  before the pilot starts.
+- **Bias runs one way.** Teams overestimate their own projects. The review compares estimates with later measured
+  values per division and discounts divisions that are consistently too optimistic.
+
 ### Intake (new ideas)
 
 1. Idea is entered in the register via the Idea check (5 minutes).
@@ -102,7 +131,37 @@ workplace. An applicant ranking inside the HR suite is the company's high-risk s
 One default per capability, set by the hub: cross-tool tasks (knowledge search, customer agents) on the group platform,
 tool-specific tasks (ticket summaries, invoice matching) in the tool where the data lives.
 
-## 5. The register: minimum fields
+## 5. People: the value is in how people work
+
+AI does not create value. People working differently with AI do. The research points the same way:
+
+- **Training decides usage.** In BCG's 2025 survey of over 10,000 employees, only 36 % felt adequately trained.
+  Employees with at least five hours of training and in-person coaching used AI regularly far more often.
+- **Saved time needs a plan.** In BCG's 2026 survey, 66 % of regular frontline AI users got little or no guidance on
+  what to do with the time saved, and more than half did not move it into more valuable work.
+- **People need to know where AI fails.** BCG consultants were 19 percentage points less likely to be correct on a
+  task the model handles badly. Knowledge workers who trust AI more report thinking less critically about its output
+  (Microsoft Research and Carnegie Mellon, 2025, self-reported).
+- **The biggest gains go to the least experienced.** Support agents new to the job gained most from an AI assistant,
+  because it passed on what the best agents do.
+- **It is the law.** Article 4 of the EU AI Act asks companies that use AI to take measures for AI literacy of their
+  staff. It applies since February 2025. Later amendments soften how it is worded, so check the current text.
+- **History agrees.** Power loom weavers gained from new machines only once they had learned the new skills on the
+  job, and that took decades (Bessen, 2015). See the [README](../README.md#evidence-people-make-the-value) for the
+  full argument and sources.
+
+What the operating model does about it:
+
+| Measure | Who | Detail |
+|---|---|---|
+| Five-hour baseline training | Hub enablement, AI champions | Before access to the group assistant: what AI is good and bad at, data rules, checking output. Covers Article 4. |
+| Role-based training per shared component | Component owner in the division | Hands-on, in the real workflow, with the people who will use it |
+| A plan for saved time | Process owner | Every use case states where the saved time goes before launch: more customers, fewer external hires, less overtime |
+| Human review where it matters | Process owner | Mandatory for high-risk use cases (EU AI Act). Elsewhere, review steps where errors are expensive, not everywhere. |
+| Augment first | Hub, at intake | Prefer use cases that make people better at their job over ones that only replace them. They keep the know-how in the company and meet less resistance. |
+| Clear word on jobs | Executive sponsor, works council | Say early what happens with saved time. People who fear for their jobs hide gains or avoid the tools. |
+
+## 6. The register: minimum fields
 
 | Field | Why |
 |---|---|
@@ -121,7 +180,7 @@ tool-specific tasks (ticket summaries, invoice matching) in the tool where the d
 
 Start in a spreadsheet or a simple form. A tool is worth buying only once the register is in use.
 
-## 6. KPIs for the AI programme
+## 7. KPIs for the AI programme
 
 | KPI | Fictiva today | Target after 12 months |
 |---|---|---|
@@ -132,23 +191,25 @@ Start in a spreadsheet or a simple form. A tool is worth buying only once the re
 | Monthly AI run cost | €149,400 | about €87,000, with more value delivered |
 | Time from idea to pilot on the paved road | 3–4 months | 4–6 weeks |
 | High-risk use cases without governance review | 4 | 0 |
+| AI users with at least five hours of training | unknown | 80 % |
+| Live use cases with a plan for saved time | unknown | 100 % |
 
-## 7. Rollout
+## 8. Rollout
 
 | Phase | Time | What happens | Done when |
 |---|---|---|---|
 | **AI census** | Days 0–90 | Every initiative into the register. Interviews with each division. No judging, no banning. | Register complete, first portfolio picture shared with division heads |
 | **Quick wins** | Months 3–6 | LLM gateway live. Group AI assistant against shadow AI. Red-line cases moved into governance. First zombies stopped visibly. | Gateway carries first traffic, 2 vendors under contract |
-| **Reuse** | Months 6–12 | Shared components for chatbots and document extraction. AI champions active. Quarterly portfolio review running. | First duplicates migrated, review held twice |
+| **Reuse** | Months 6–12 | Shared components for document extraction and triage ([roadmap](roadmap.md)). Baseline training for all users. AI champions active. Quarterly portfolio review running. | First duplicates migrated, review held twice |
 
-## 8. What it takes
+## 9. What it takes
 
 - **People:** the hub team (6–8 FTE), one AI champion per division (20–30 % of a role), a sponsor on the executive board
 - **Technology:** LLM gateway (routing, logging, cost tracking, data protection), a register, evaluation tooling, shared components on the group cloud
 - **Budget:** hub team plus platform in year one is roughly covered by the freed run cost in the Fictiva case (about €62,500 per month)
 - **Mandate:** red lines must be binding group policy, signed by the board. Everything else works through incentives.
 
-## 9. Risks and how to handle them
+## 10. Risks and how to handle them
 
 | Risk | Mitigation |
 |---|---|
@@ -156,4 +217,5 @@ Start in a spreadsheet or a simple form. A tool is worth buying only once the re
 | Shared components are slower or worse than division tools | Pick the strongest existing initiative as lead, not a new central build. Division keeps content and tone. |
 | Value numbers are inflated | Finance partner validates the metric definition. Measured value, not estimated, counts for budget. |
 | The register goes stale | Gateway usage and vendor invoices reveal unregistered initiatives. Budget release depends on an up-to-date entry. |
+| Employees fear for their jobs and avoid or hide AI | Agree with the works council early what happens with saved time. Measure use, not individual performance. |
 | Red lines block legitimate innovation | Red line means governed process, not ban. High-risk use cases can proceed with conformity assessment and human oversight. |

@@ -7,7 +7,7 @@ import streamlit as st
 
 from cockpit import (AI_ACT, COST_FREED, NEEDS_AI, SCENARIOS, SHARED_COMPONENT, assess, assess_portfolio,
                      DEFAULT_TOOL, EMBEDDED_DECISIONS, GROUP_PLATFORM, find_leads, freed as freed_by,
-                     load, load_embedded)
+                     load, load_embedded, roadmap)
 
 BUCKET = {
     "Scale (shared component)": "Build", "Go": "Build", "Strategic bet": "Build",
@@ -342,11 +342,29 @@ their time, with no measurable effect on earnings or hours. Factories took decad
 the gains came only once they redesigned the shop floor around it. So the review tracks adoption first, measured value
 after three to twelve months, and asks one question every time: what is the saved time used for?
 
+#### People make the value
+The tool is the easy part. Only about a third of employees feel adequately trained, and those with at least five hours
+of training use AI far more. So access to the group assistant comes with a five-hour baseline course (which also covers
+the AI literacy duty in Article 4 of the EU AI Act), every shared component comes with training in the real workflow,
+and every use case says up front where the saved time goes. Electricity paid off once factories were redesigned and
+workers had learned new skills, not when the motor was swapped.
+
 #### Rollout
 1. **Days 0–90, AI census.** Every initiative goes into the register. No judging, no banning.
 2. **Months 3–6, quick wins.** LLM gateway live, a group AI assistant against shadow AI, first zombie projects stopped in the open.
-3. **Months 6–12, reuse.** Shared components for chatbots and documents, AI champions in every division, quarterly portfolio review.
+3. **Months 6–12, reuse.** Shared components in the order of the roadmap below, baseline training for all users, AI champions in every division, quarterly portfolio review.
 """)
+    st.markdown("#### What the freed budget builds")
+    st.html('<p class="fine">Proven value and ready data first, dependencies before spend. '
+                'The chatbot has the highest spend but goes last: it needs knowledge search, and that data is not ready.</p>')
+    st.dataframe(pd.DataFrame(roadmap(df.to_dict("records")))[
+                     ["wave", "component", "teams_today", "spend_today", "value_estimate", "data_readiness", "mvp", "north_star"]],
+                 hide_index=True, use_container_width=True,
+                 column_config={"wave": "Wave", "component": "Shared component", "teams_today": "Teams today",
+                                "spend_today": st.column_config.NumberColumn("Spend / mo (€)", format="localized"),
+                                "value_estimate": st.column_config.NumberColumn("Est. value / mo (€)", format="localized"),
+                                "data_readiness": st.column_config.NumberColumn("Data (1–5)", format="%.1f"),
+                                "mvp": "MVP", "north_star": "North star metric"})
     with st.expander("How the recommendation works"):
         st.markdown("Rules are applied in order. The first match wins.\n\n"
                     "1. **Red line**: prohibited or high-risk use under the EU AI Act (decisions about people)\n"
