@@ -275,51 +275,50 @@ with tab_check:
 
     st.markdown("#### 2. Request support or funding")
     with st.form("idea", border=False):
-        name = st.text_input("What's the idea?", placeholder="e.g. AI that writes a short brief of my emails")
+        name = st.text_input("What problem do you want to solve?",
+                             placeholder="e.g. our sales team spends an hour a day sorting customer emails")
         c = st.columns(2, gap="large")
-        division = c[0].selectbox("Which division asks?", sorted(df.division.unique()))
-        metric = c[1].text_input("How will you measure success?", placeholder="e.g. hours of manual reporting per week",
+        division = c[0].selectbox("Which division has the problem?", sorted(df.division.unique()))
+        metric = c[1].text_input("How will you know it worked?", placeholder="e.g. hours spent on sorting per week",
                                  help="No metric, no funding.")
-        cap_opts = {"Chatbot for customers": "customer_chatbot", "Read documents (invoices, forms …)": "document_extraction",
-                    "Generate texts": "content_generation", "Search internal knowledge": "knowledge_search",
-                    "Sort or route emails and tickets": "email_triage", "Summarize a dashboard or report": "dashboard_summary",
-                    "Screen job applicants": "cv_screening", "Assess creditworthiness": "credit_decision",
-                    "Meeting notes, transcription, coding help": "meeting_assistant", "Something else": "other"}
-        cap_label = st.selectbox("What kind of solution is it?", list(cap_opts), index=len(cap_opts) - 1)
         c = st.columns(2, gap="large")
-        task_opts = {"Explain numbers we already have in reports": "reporting",
-                     "Read standard documents, like invoices or forms": "rules_mostly",
-                     "Read or write free text": "language",
-                     "Predict something, like demand or delays": "prediction",
-                     "Everyday office help: emails, notes, summaries": "commodity"}
-        task = c[0].radio("What should the AI do?", list(task_opts))
-        who_opts = {"Only our own team": "internal_low",
-                    "Customers": "customer_facing",
-                    "Job applicants or employees (hiring, reviews)": "hr_employment",
-                    "People applying for a loan or payment plan": "credit",
-                    "Employees, by reading their emotions": "emotion_workplace"}
-        who = c[1].radio("Who is affected by the result?", list(who_opts))
-        c = st.columns(3, gap="large")
-        # Levels, not euros: the rules only need the order of magnitude (see value_score in cockpit.py)
-        value_opts = {"Nice to have, hard to put a number on": 1_000,
-                      "Saves a few people some time each week": 3_000,
-                      "Saves a whole team real time every week": 10_000,
-                      "Changes how a department works": 25_000,
-                      "Brings revenue or avoids big costs": 60_000}
-        value = value_opts[c[0].selectbox("What would it change?", list(value_opts), index=1,
-                                          help="Saved time only counts if it goes into other work.")]
+        # The answers map onto the same rules: how it is done today decides whether AI is needed and which kind
+        today_opts = {"Someone reads reports and explains the numbers": "reporting",
+                      "Someone types data from documents into a system": "rules_mostly",
+                      "Someone reads or writes a lot of text": "language",
+                      "Someone estimates numbers from experience": "prediction",
+                      "It's everyday office work that everyone does": "commodity"}
+        today = c[0].radio("How is it done today?", list(today_opts))
+        wrong_opts = {"Someone on our team notices and fixes it": "internal_low",
+                      "A customer gets a wrong answer": "customer_facing",
+                      "Someone may not get a job or a promotion": "hr_employment",
+                      "Someone may not get a loan or a payment plan": "credit",
+                      "It judges how employees feel": "emotion_workplace"}
+        wrong = c[1].radio("What happens if the AI gets it wrong?", list(wrong_opts))
+        c = st.columns(2, gap="large")
+        reach_opts = {"A few people, now and then": 1, "One team, every week": 2,
+                      "A whole department, every day": 3, "Customers or several departments": 4}
+        reach = reach_opts[c[0].selectbox("Who has the problem, and how often?", list(reach_opts), index=1)]
+        gain_opts = {"It saves time": 0, "It means fewer mistakes": 0, "It brings revenue or cuts costs": 1}
+        gain = gain_opts[c[1].selectbox("What changes when it's solved?", list(gain_opts),
+                                        help="Saved time only counts if it goes into other work.")]
+        c = st.columns(2, gap="large")
         cost_opts = {"Switch on a feature in a tool we already pay for": 500,
                      "Buy a ready-made tool": 2_000,
                      "Build it with IT or a partner": 8_000}
-        cost = cost_opts[c[1].selectbox("How would you get it?", list(cost_opts), index=1)]
+        cost = cost_opts[c[0].selectbox("How would you get it?", list(cost_opts), index=1)]
         data_opts = {"Clean and easy to get": 4, "There, but messy": 2, "Missing or locked away": 1}
-        data = data_opts[c[2].selectbox("Is the data ready?", list(data_opts))]
-        submitted = st.form_submit_button("Assess idea", type="primary")
+        data = data_opts[c[1].selectbox("Is the data there?", list(data_opts))]
+        submitted = st.form_submit_button("Assess", type="primary")
 
     if submitted:
-        cap = cap_opts[cap_label]
-        task_key = "commodity" if cap == "meeting_assistant" else task_opts[task]
-        idea = {"id": "NEW", "name": name, "capability": cap, "task_profile": task_key, "risk_domain": who_opts[who],
+        # Levels, not euros: the rules only need the order of magnitude (see value_score in cockpit.py)
+        value = {1: 1_000, 2: 3_000, 3: 10_000, 4: 25_000, 5: 60_000}[reach + gain]
+        # The capability comes from the problem text: the closest own project in the register, if any
+        hit = next(iter(ask_register(name, df.to_dict("records"), [])), None)
+        cap = hit["capability"] if hit else "other"
+        task_key = "commodity" if cap == "meeting_assistant" else today_opts[today]
+        idea = {"id": "NEW", "name": name, "capability": cap, "task_profile": task_key, "risk_domain": wrong_opts[wrong],
                 "status": "Idea", "monthly_cost_eur": cost, "value_eur_month": value, "value_measured": "no",
                 "target_users": 0, "active_users": 0, "data_readiness": data}
         st.session_state.draft = {**idea, **assess(idea, leads.get(cap)), "division": division, "metric": metric.strip()}
@@ -360,7 +359,7 @@ with tab_check:
         if r["metric"] and r["name"].strip():
             st.button("Submit to the register", type="primary", on_click=submit)
         else:
-            st.info("Add the idea and a success metric to submit.")
+            st.info("Add the problem and how you will know it worked, then submit.")
         st.caption("Demo: submissions stay in this browser session.")
 
     if st.session_state.submitted:

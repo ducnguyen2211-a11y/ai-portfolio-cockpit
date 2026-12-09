@@ -63,7 +63,7 @@ The demo has six views:
 | View | Question it answers |
 |---|---|
 | **Portfolio** | What exists, what does it cost, and what should happen with each project? |
-| **Check your idea** | The front door. First: does it already exist? Ask the register in plain language (the retrieval step of a RAG design). Then the funding request: a division describes its idea and gets a recommendation, the right technique, the EU AI Act risk level and the next step, then submits it to the register |
+| **Check your idea** | The front door. First: does it already exist? Ask the register in plain language (the retrieval step of a RAG design). Then the funding request. It asks about the problem, not the solution: how it is done today, who has it, what changes when it is solved and what happens if the AI is wrong. The cockpit derives the AI technique and the EU AI Act risk level itself, recommends the next step, and the request goes into the register |
 | **Duplicates** | Which capabilities are built more than once, and which project should become the shared one? |
 | **AI in SAP, Microsoft & co.** | Which AI features came with licensed tools, what do they cost, and which should stay on? |
 | **Value vs data** | Where is value high and data ready, and where is money going into experiments with little return? |

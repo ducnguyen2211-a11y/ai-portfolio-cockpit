@@ -295,14 +295,13 @@ CONCEPTS = {
     "document": "document pdf form contract delivery customs extract",
     "search": "search find knowledge wiki question q&a answer policy archive",
     "text": "text write writer copy content description article headline newsletter",
-    "email": "email mail ticket inbox rout triage complaint",
+    "email": "email mail ticket inbox rout triage complaint sort",
     "forecast": "forecast predict demand eta",
     "image": "image picture photo visual design",
     "summary": "summar recap digest commentary report",
     "code": "code coding developer programming",
     "hiring": "cv applicant candidate recruit hiring job",
     "price": "price pricing markdown discount",
-    "sales": "sales revenue",
     "customer": "customer shopper reader client",
 }
 STOP = set("a an the for of to and or in on with that our we us my it is are be can some something tool ai "
@@ -351,6 +350,7 @@ if __name__ == "__main__":  # self-check
     assert "F01" in ids("customer chatbot for returns")
     assert {"E02", "F16"} <= set(ids("something that summarizes meetings"))
     assert "C06" in ids("read invoices automatically") and ids("zzz qqq") == []
+    assert ask_register("our sales team spends an hour a day sorting customer emails", i_rows, [])[0]["capability"] == "email_triage"
     lo, base, hi = (freed(list(p.values()), SCENARIOS[k]) for k in SCENARIOS)
     assert lo < base < hi and base == sum(r["cost_freed"] for r in p.values())
     print(f"freed/month: {lo:,.0f} | {base:,.0f} | {hi:,.0f}")
