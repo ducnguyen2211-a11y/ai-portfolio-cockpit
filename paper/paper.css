@@ -68,11 +68,11 @@ h3 { font-size: 22pt; letter-spacing: -0.02em; margin-bottom: 14pt; }
 .moves, .takeaways { list-style: none; counter-reset: m; margin-top: 12mm; }
 .moves li, .takeaways li { counter-increment: m; position: relative; padding: 12pt 0 12pt 18mm; border-top: 1px solid var(--line);
                            font-size: 15pt; line-height: 1.35; color: var(--mute); }
-.moves li { border-color: rgba(244, 238, 226, .4); color: rgba(244, 238, 226, .85); }
+.blue .moves li { border-color: rgba(244, 238, 226, .4); color: rgba(244, 238, 226, .85); }
 .moves li::before, .takeaways li::before { content: counter(m, decimal-leading-zero); position: absolute; left: 0; top: 9pt;
                                            font-size: 22pt; font-weight: 800; letter-spacing: -0.04em; color: var(--blue); }
-.moves li::before { color: var(--on); }
-.moves b { color: var(--on); }
+.blue .moves li::before { color: var(--on); }
+.blue .moves b { color: var(--on); }
 .takeaways b { color: var(--ink); }
 
 .cta { text-decoration: none; background: var(--blue); color: var(--on); border-radius: 20pt; padding: 18pt 22pt; display: flex; justify-content: space-between;

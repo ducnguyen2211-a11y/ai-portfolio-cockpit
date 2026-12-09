@@ -105,7 +105,7 @@ P.append(page("cover", f"""
   <div class="grow"></div>
   <div class="cover-bottom">{AVATAR}<p class="byline">Duc Nguyen<span>AI Product Manager</span>
   <a href="{LINKEDIN}">{LINKEDIN.removeprefix("https://www.")}</a></p></div>
-""", "Based on published research. The test case uses a fictional company."))
+""", "Based on published research. The test case uses a fictional company and is deliberately simplified."))
 
 P.append(page("", head("01 · The situation", "AI is <em>everywhere.</em>")
     + hero("305", "apps run by the average company.<br>Most of them now ship their own AI.")
@@ -207,7 +207,7 @@ P.append(page("", head("09 · How it works", "Three projects. Three <em>decision
     "Fictiva Group is fictional. All three projects are in the live demo.", 10))
 
 P.append(page("", head("10 · The result", "63 AI projects. <em>19</em> worth keeping.",
-                       "All 63 Fictiva projects through the nine questions.<br>You can run it yourself.")
+                       "All 63 Fictiva projects through the nine questions.<br>Deliberately simplified: the point is not the exact number,<br>but where AI pays off and where it doesn't.")
     + hero(f"{pct(LO / SPEND)}–{pct(HI / SPEND)}&nbsp;%", "of AI spend freed for better projects.", "wide")
     + support((str(DUPES), "projects built the same thing more than once"),
               (str(len(E)), f"AI features hidden in licensed tools,<br>{UNREVIEWED} switched on by an update"))
@@ -228,22 +228,35 @@ P.append(page("blue", head("11 · What makes it work", "People make the <em>valu
   <p class="punch">A tool nobody learned to use is a cost.<br>Trained people turn it into value.</p>
 """, "BCG 2025 · EU AI Act Article 4 (AI literacy)", 12))
 
-P.append(page("", head("In one page", "Five things to <em>remember.</em>") + """
+P.append(page("", head("12 · Keeping it honest", "A register nobody updates is a <em>guess.</em>",
+                       "Every number starts as an estimate and goes stale.<br>So the process matters more than the first list.") + """
+  <ol class="moves">
+    <li><b>One front door.</b><br>Divisions describe the problem in five plain fields. A central team reviews it. The rules only suggest, and overruling them needs a reason.</li>
+    <li><b>No baseline, no budget.</b><br>How big is the problem today? Without that, nobody can prove the benefit later.</li>
+    <li><b>Cost from the bill, not from a form.</b><br>All model calls run through one gateway, tagged by project. Tokens and cost per active user are measured, not asked.</li>
+    <li><b>Usage from logs, value against the baseline.</b><br>Or against a team that does not use the tool yet.</li>
+    <li><b>Every entry has an owner.</b><br>Not confirmed for a quarter? Flagged. An estimate that was never measured expires.</li>
+  </ol>
+  <p class="punch">The rules decide once.<br>Upkeep decides whether the next decision is right.</p>
+""", "How the Fictiva demo handles it: review queue, cost per active user, stale entries greyed out.", 13))
+
+P.append(page("", head("In one page", "Six things to <em>remember.</em>") + """
   <ol class="takeaways">
     <li><b>Most AI isn't a project.</b><br>It comes with your software. Govern that too.</li>
     <li><b>Time saved is not value.</b> Only work that gets better counts.</li>
     <li><b>Ask nine questions</b> before anyone builds.</li>
     <li><b>Value comes late.</b> Measure usage first, money later.</li>
     <li><b>Invest in people</b> as much as in licences.</li>
+    <li><b>Keep the numbers honest.</b> Real cost, real usage, an owner for every entry.</li>
   </ol>
   <div class="grow"></div>
   <a class="cta" href="https://github.com/ducnguyen2211-a11y/ai-portfolio-cockpit"><div><b>Try the test case live</b><span>github.com/ducnguyen2211-a11y/ai-portfolio-cockpit</span></div><p>→</p></a>
-""", "", 13))
+""", "", 14))
 
 P.append(page("refs", '<p class="pill">Sources</p><h3>Where the numbers come from</h3><ol>'
               + "".join(f"<li>{t}. <span>{u}</span></li>" for t, u in SOURCES) + "</ol>"
               '<p class="fine">Forecasts and surveys use different samples and definitions. They show direction, not '
-              'exact counts. EU AI Act points are simplified and not legal advice. Fictiva Group is fictional.</p>', "", 14))
+              'exact counts. EU AI Act points are simplified and not legal advice. Fictiva Group is fictional.</p>', "", 15))
 
 CSS = (ROOT / "paper" / "paper.css").read_text(encoding="utf-8")
 FONT = ('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
