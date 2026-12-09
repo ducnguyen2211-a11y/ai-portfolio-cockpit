@@ -4,7 +4,7 @@
 
 A case study on AI portfolio governance in a large, decentralized group, with a clickable demo.
 
-**[Open the live demo →](https://YOUR-APP.streamlit.app)** · [Operating model](docs/operating-model.md) · [Roadmap](docs/roadmap.md) · [CSM case](docs/csm-case.md)
+**[Open the live demo →](https://fictiva-ai-portfolio.streamlit.app)** · [Operating model](docs/operating-model.md) · [Roadmap](docs/roadmap.md) · [CSM case](docs/csm-case.md)
 
 ![AI Portfolio Cockpit, review queue for incoming AI requests](docs/img/portfolio.png)
 
