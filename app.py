@@ -325,7 +325,7 @@ with tab_model:
     st.markdown("""
 #### Who does what
 
-| | Hub: central AI team, 6–8 people | Spokes: divisions and brands |
+| | Hub: small central AI team | Spokes: divisions and brands |
 |---|---|---|
 | Decides | Red lines (EU AI Act, privacy), technical standards | Which use cases, priority, budget |
 | Provides | LLM gateway, shared components, templates, vendor contracts | Domain knowledge, data, product owners |

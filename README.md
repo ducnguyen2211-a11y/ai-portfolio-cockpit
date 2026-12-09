@@ -275,7 +275,7 @@ Value estimates in a real portfolio are self-reported and optimistic. That is wh
 
 The demo is the visible part. The work is organizational. The short version:
 
-- **Federated hub and spoke.** A central AI team of 6–8 people owns red lines, the LLM gateway, shared components and
+- **Federated hub and spoke.** A small central AI team owns red lines, the LLM gateway, shared components and
   vendor contracts. Divisions own their use cases, priorities and measured value.
 - **The paved road.** Teams that use the gateway and shared components get pre-approved security and privacy reviews,
   ready contracts and seed funding. Teams that go their own way may, but run every review themselves.

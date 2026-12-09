@@ -19,7 +19,7 @@ The cockpit is a tool. Without the roles, routines and incentives below, it beco
 
 | | Hub: central AI team | Spokes: divisions and brands |
 |---|---|---|
-| **People** | 6–8: lead, 2 AI/ML engineers, platform engineer, AI governance and legal liaison, portfolio analyst, enablement | One AI champion per division (part time), product owners per use case |
+| **People** | Small core team: lead, AI/ML engineers, platform engineer, AI governance and legal liaison, portfolio analyst, enablement | One AI champion per division (part time), product owners per use case |
 | **Decides** | Red lines (EU AI Act, privacy, security), technical standards, which components are shared | Which use cases to pursue, priority, budget within their P&L |
 | **Provides** | LLM gateway, shared components, templates, framework vendor contracts, evaluation tooling | Domain knowledge, data access, users, content and tone of voice |
 | **Owns** | The register and the quarterly portfolio review | Measured value of their use cases |
@@ -204,7 +204,7 @@ Start in a spreadsheet or a simple form. A tool is worth buying only once the re
 
 ## 9. What it takes
 
-- **People:** the hub team (6–8 FTE), one AI champion per division (20–30 % of a role), a sponsor on the executive board
+- **People:** a small hub team, one AI champion per division (20–30 % of a role), a sponsor on the executive board
 - **Technology:** LLM gateway (routing, logging, cost tracking, data protection), a register, evaluation tooling, shared components on the group cloud
 - **Budget:** hub team plus platform in year one is roughly covered by the freed run cost in the Fictiva case (about €62,500 per month)
 - **Mandate:** red lines must be binding group policy, signed by the board. Everything else works through incentives.
