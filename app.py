@@ -386,7 +386,7 @@ with tab_request:
 
 # --- Operating model -----------------------------------------------------------
 with tab_model:
-    kept = df.decision.isin(["Scale (shared component)", "Go", "Strategic bet", "Fix data first"]).sum()
+    kept = (df.bucket == "Build").sum()
     vendors = df.vendor.replace({"": pd.NA, "In-house": pd.NA}).dropna().nunique()
     st.subheader("Federated, not centralized")
     st.markdown("Divisions decide what to build. A small central team sets red lines and offers shared components.")
@@ -402,7 +402,7 @@ with tab_model:
                                               format="%d%%", help="A BI report still costs something.")}
     freed = freed_by(df.to_dict("records"), {k: v / 100 for k, v in shares.items()})
     b = kpis.columns(4)
-    b[0].metric("Initiatives", f"{len(df)} → {kept + 1}", "plus one group license for commodity tools",
+    b[0].metric("Worth building", f"{kept} of {len(df)}", "the rest: merge, buy, fix or stop",
                 delta_color="off", delta_arrow="off")
     b[1].metric("AI spend per month", f"€{spend - freed:,.0f}", f"-{freed / spend:.0%} from €{spend:,.0f}",
                 delta_color="inverse", delta_arrow="off")

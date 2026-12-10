@@ -77,7 +77,7 @@ The demo has two roles. Divisions send requests, the central AI team reviews the
 
 | | Today | Target |
 |---|---|---|
-| AI initiatives | 63 | 21 (plus one group license for commodity tools) |
+| AI initiatives | 63 | 19 worth building; the rest are merged, bought, fixed or stopped |
 | AI spend per month | €149,400 | €86,870 (−42 %; −32 % to −49 % depending on assumptions) |
 | Initiatives with measured value | 38 % | 100 % (required to get budget) |
 | LLM vendors | 7 | 2, via one gateway |
