@@ -42,6 +42,7 @@ SOURCES = [
     ("UK Department for Business and Trade (2025), Copilot pilot evaluation", "https://www.gov.uk/government/publications/microsoft-365-copilot-pilot-dbt-evaluation-report"),
     ("Humlum & Vestergaard (2025), Large Language Models, Small Labor Market Effects", "https://bfi.uchicago.edu/working-paper/large-language-models-small-labor-market-effects/"),
     ("BetterUp Labs and Stanford Social Media Lab (2025), AI-generated workslop, Harvard Business Review", "https://www.betterup.com/workslop"),
+    ("Brynjolfsson, Jin & McElheran (2021), The Power of Prediction: Predictive Analytics, Workplace Complements, and Business Performance", "https://digitaleconomy.stanford.edu/publication/the-power-of-prediction-predictive-analytics-workplace-complements-and-business-performance"),
     ("BCG (2025), AI at Work: Momentum Builds, but Gaps Remain", "https://www.bcg.com/publications/2025/ai-at-work-momentum-builds-but-gaps-remain"),
     ("BCG (2026), AI is reshaping jobs faster than companies are reshaping work", "https://www.bcg.com/press/3june2026-ai-reshaping-jobs-faster-than-companies-reshaping-work"),
     ("David (1990), The Dynamo and the Computer, American Economic Review", "https://ideas.repec.org/p/cla/levarc/115.html"),
@@ -208,7 +209,7 @@ P.append(page("", head("10 · The result", "63 AI projects. <em>19</em> worth ke
     "Fictiva Group is fictional. Data, rules and a live demo are open source.", 11))
 
 P.append(page("blue", head("11 · What makes it work", "People make the <em>value.</em>",
-                           "The nine questions decide which AI gets built.<br>Whether it pays off depends on the people using it.") + """
+                           "In 30,000+ US factories, prediction tools paid off only where<br>skilled workers, solid IT or well-designed workflows were in place.") + """
   <ol class="moves">
     <li><b>Train people before they get the tool.</b><br>Five hours turn most people into regular users.<br>Include where AI gets things wrong.</li>
     <li><b>Decide where the saved time goes.</b><br>Say 30 minutes a day saved on reports go into customer calls. Unplanned, the time just disappears.</li>
@@ -217,7 +218,7 @@ P.append(page("blue", head("11 · What makes it work", "People make the <em>valu
     <li><b>Count, don't ask.</b><br>After 8&nbsp;weeks: who really uses it?<br>After 3–12&nbsp;months: did it pay off?</li>
   </ol>
   <p class="punch">A tool nobody learned to use is a cost.<br>Trained people turn it into value.</p>
-""", "BCG 2025 · EU AI Act Article 4 (AI literacy)", 12))
+""", "Brynjolfsson, Jin &amp; McElheran 2021 · BCG 2025 · EU AI Act Article 4 (AI literacy)", 12))
 
 P.append(page("", head("12 · Staying up to date", "A list nobody updates is <em>worthless.</em>",
                        "Every number starts as a guess, and it gets old.<br>The list needs care, not just a first count.") + """
