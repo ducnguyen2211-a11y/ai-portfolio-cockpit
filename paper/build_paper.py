@@ -189,7 +189,7 @@ P.append(page("", head("08 · How it works", "Three projects. Three <em>decision
 
 P.append(page("", head("09 · The result", "63 AI projects. <em>19</em> worth keeping.",
                        "All 63 Fictiva projects through the nine questions.<br>Deliberately simplified: the point is not the exact number,<br>but where AI pays off and where it doesn't.")
-    + hero(f"{pct(LO / SPEND)}–{pct(HI / SPEND)}&nbsp;%", "of AI spend freed for better projects.", "wide")
+    + hero(f"{pct(LO / SPEND)}–{pct(HI / SPEND)}&nbsp;%", "of AI spend brings no real value.", "wide")
     + support((str(DUPES), "projects built the same thing more than once"),
               (str(len(E)), f"AI features hidden in licensed tools,<br>{UNREVIEWED} switched on by an update"))
     + f'<div class="grow"></div><div class="chart">{bar([(b, BUCKETS[b]) for b in COLORS], len(A))}</div>'
