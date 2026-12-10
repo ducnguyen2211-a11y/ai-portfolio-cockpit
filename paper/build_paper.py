@@ -209,17 +209,17 @@ P.append(page("blue", head("10 · What makes it work", "People make the <em>valu
   <p class="punch">A tool nobody learned to use is a cost.<br>Trained people turn it into value.</p>
 """, "BCG 2025 · EU AI Act Article 4 (AI literacy)", 11))
 
-P.append(page("", head("11 · Keeping it honest", "A register nobody updates is a <em>guess.</em>",
-                       "Every number starts as an estimate and goes stale.<br>So the process matters more than the first list.") + """
+P.append(page("", head("11 · Staying up to date", "A list nobody updates is <em>worthless.</em>",
+                       "Every number starts as a guess, and it gets old.<br>The list needs care, not just a first count.") + """
   <ol class="moves">
-    <li><b>One front door.</b><br>Divisions describe the problem in five plain fields. A central team reviews it. The rules only suggest, and overruling them needs a reason.</li>
-    <li><b>No baseline, no budget.</b><br>How big is the problem today? Without that, nobody can prove the benefit later.</li>
-    <li><b>Cost from the bill, not from a form.</b><br>All model calls run through one gateway, tagged by project. Tokens and cost per active user are measured, not asked.</li>
-    <li><b>Usage from logs, value against the baseline.</b><br>Or against a team that does not use the tool yet.</li>
-    <li><b>Every entry has an owner.</b><br>Not confirmed for a quarter? Flagged. An estimate that was never measured expires.</li>
+    <li><b>One way in.</b><br>Teams describe their problem in a short form. A central team decides.</li>
+    <li><b>Know where you start.</b><br>How big is the problem today? Without that, nobody can show the gain later.</li>
+    <li><b>Take costs from the invoice.</b><br>All AI use runs through one central access point, so the cost of each project is counted, not guessed.</li>
+    <li><b>Count real use.</b><br>How many people use a tool comes from the system, not from a survey.</li>
+    <li><b>One owner per project.</b><br>Not updated for three months? It gets flagged.</li>
   </ol>
-  <p class="punch">The rules decide once.<br>Upkeep decides whether the next decision is right.</p>
-""", "How the Fictiva demo handles it: review queue, cost per active user, stale entries greyed out.", 12))
+  <p class="punch">Deciding once is easy.<br>Keeping the list true is the real work.</p>
+""", "In the demo: request form, cost per user, outdated entries in grey.", 12))
 
 P.append(page("", head("In one page", "Six things to <em>remember.</em>") + """
   <ol class="takeaways">
@@ -228,7 +228,7 @@ P.append(page("", head("In one page", "Six things to <em>remember.</em>") + """
     <li><b>Ask nine questions</b> before anyone builds.</li>
     <li><b>Value comes late.</b> Measure usage first, money later.</li>
     <li><b>Invest in people</b> as much as in licences.</li>
-    <li><b>Keep the numbers honest.</b> Real cost, real usage, an owner for every entry.</li>
+    <li><b>Keep the list up to date.</b> Real costs, real use, one owner per project.</li>
   </ol>
   <div class="grow"></div>
   <a class="cta" href="https://github.com/ducnguyen2211-a11y/ai-portfolio-cockpit"><div><b>Try the test case live</b><span>github.com/ducnguyen2211-a11y/ai-portfolio-cockpit</span></div><p>→</p></a>
