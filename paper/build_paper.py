@@ -37,6 +37,7 @@ SOURCES = [
     ("RAND (2024), The Root Causes of Failure for AI Projects", "https://www.rand.org/pubs/research_reports/RRA2680-1.html"),
     ("UK Government Digital Service (2025), Microsoft 365 Copilot Experiment", "https://www.gov.uk/government/publications/microsoft-365-copilot-experiment-cross-government-findings-report"),
     ("Brynjolfsson, Li & Raymond (2025), Generative AI at Work, Quarterly Journal of Economics", "https://www.nber.org/papers/w31161"),
+    ("Makridakis, Spiliotis & Assimakopoulos (2022), M5 accuracy competition, International Journal of Forecasting", "https://econpapers.repec.org/RePEc:eee:intfor:v:38:y:2022:i:4:p:1346-1364"),
     ("Noy & Zhang (2023), Experimental evidence on the productivity effects of generative AI, Science", "https://economics.mit.edu/sites/default/files/inline-files/Noy_Zhang_1_0.pdf"),
     ("UK Department for Business and Trade (2025), Copilot pilot evaluation", "https://www.gov.uk/government/publications/microsoft-365-copilot-pilot-dbt-evaluation-report"),
     ("Humlum & Vestergaard (2025), Large Language Models, Small Labor Market Effects", "https://bfi.uchicago.edu/working-paper/large-language-models-small-labor-market-effects/"),
@@ -148,12 +149,13 @@ P.append(page("blue", head("06 · We've seen this before", "Electricity took <em
     + '<p class="punch">AI on an old process is just a new motor.<br>Value comes from redesigning the work.</p>',
     "David 1990 · Brynjolfsson, Rock &amp; Syverson 2021 (J-curve, schematic)", 7))
 
-P.append(page("", head("07 · The good news", "Where it fits, AI <em>works.</em>")
+P.append(page("", head("07 · The good news", "Where it fits, AI <em>works.</em>",
+                       "GenAI for text and conversation, machine learning for forecasts.<br>Both pay off in the right place.")
     + hero("15&nbsp;%", "more customer issues solved per hour<br>by 5,000 support agents with an AI assistant.")
-    + support(("Most", "of the gain went to new and less experienced agents"),
+    + support(("20&nbsp;%+", "more accurate sales forecasts with machine learning,<br>tested on 42,840 Walmart sales series"),
               ("40&nbsp;%", "less time on writing tasks, with 18&nbsp;% better quality"))
     + '<p class="punch">AI is worth the investment.<br>It just has to go to the right places.</p>',
-    "Brynjolfsson, Li &amp; Raymond 2025 (QJE) · Noy &amp; Zhang 2023 (Science)", 8))
+    "Brynjolfsson, Li &amp; Raymond 2025 · Makridakis et al. 2022 (M5) · Noy &amp; Zhang 2023", 8))
 
 RULES = [("Red line", "Banned or high-risk under the EU AI Act?"),
          ("No AI needed", "Numbers already in a table? A report is cheaper."),
@@ -231,7 +233,7 @@ P.append(page("", head("12 · Staying up to date", "A list nobody updates is <em
 
 P.append(page("", head("In one page", "Six things to <em>remember.</em>") + """
   <ol class="takeaways">
-    <li><b>AI pays off where it fits.</b><br>Support and writing already show clear gains.</li>
+    <li><b>AI pays off where it fits.</b><br>GenAI in service and writing, machine learning in forecasts.</li>
     <li><b>Find the right places first.</b> Nine questions before anyone builds.</li>
     <li><b>Aim for better work,</b> not just faster work.</li>
     <li><b>Give it time.</b> Measure use first, money later.</li>
