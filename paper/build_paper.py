@@ -103,7 +103,7 @@ P.append(page("cover", f"""
   <h1>Which AI <em>should</em> exist?</h1>
   <p class="lead">Companies have more AI than ever.<br>Most of it saves time.<br>Very little of it creates value.</p>
   <div class="grow"></div>
-  <div class="cover-bottom">{AVATAR}<p class="byline">Duc Nguyen<span>AI Product Manager</span>
+  <div class="cover-bottom">{AVATAR}<p class="byline">Duc Nguyen<span>Product Lead</span>
   <a href="{LINKEDIN}">{LINKEDIN.removeprefix("https://www.")}</a></p></div>
 """, "Based on published research. The test case uses a fictional company and is deliberately simplified."))
 
