@@ -43,6 +43,8 @@ h3 { font-size: 22pt; letter-spacing: -0.02em; margin-bottom: 14pt; }
 .blue .hero b { color: var(--on); }
 .hero span { display: block; font-size: 17pt; line-height: 1.3; font-weight: 500; margin-top: 12pt; }
 .support { margin-top: 12mm; display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
+.support.three { grid-template-columns: repeat(3, 1fr); gap: 7mm; }
+.support.three span { font-size: 10.5pt; }
 .support div { border-top: 1px solid var(--line); padding-top: 10pt; }
 .blue .support div { border-color: rgba(244, 238, 226, .4); }
 .support b { display: block; font-size: 32pt; letter-spacing: -0.04em; font-weight: 800; line-height: 1; }
@@ -81,7 +83,7 @@ h3 { font-size: 22pt; letter-spacing: -0.02em; margin-bottom: 14pt; }
 .cta span { display: block; font-size: 12.5pt; opacity: .75; margin-top: 3pt; }
 .cta p { font-size: 40pt; color: var(--gold); line-height: 1; }
 
-.refs ol { padding-left: 14pt; font-size: 9pt; line-height: 1.45; color: var(--ink); }
+.refs ol { padding-left: 14pt; font-size: 8.6pt; line-height: 1.4; color: var(--ink); }
 .refs li { margin-bottom: 5pt; }
 .refs li span { color: var(--mute); overflow-wrap: anywhere; }
 .fine { font-size: 9pt; color: var(--mute); margin-top: 12pt; }
