@@ -103,6 +103,7 @@ AVATAR = ('<img class="avatar" src="img/profile.jpg" alt="Duc Nguyen">' if PHOTO
 
 P = []
 P.append(page("cover", f"""
+  <div class="grow"></div>
   <div class="cover-top"><p class="pill">AI Value Report 2026</p><p class="pill ghost">4-minute read</p></div>
   <h1>Which AI <em>should</em> exist?</h1>
   <p class="lead">Companies have more AI than ever.<br>Where it fits, it pays off.<br>The hard part is finding where.</p>

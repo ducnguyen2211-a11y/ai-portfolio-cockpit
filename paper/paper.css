@@ -26,7 +26,7 @@ h3 { font-size: 22pt; letter-spacing: -0.02em; margin-bottom: 14pt; }
 .sub b { color: var(--ink); }
 
 /* cover */
-.cover-top { display: flex; gap: 8pt; margin-bottom: 26mm; }
+.cover-top { display: flex; gap: 8pt; margin-bottom: 14mm; }
 .cover h1 em { display: inline; }
 .lead { font-size: 19pt; line-height: 1.3; color: var(--mute); margin-top: 20pt; }
 .cover-bottom { display: flex; gap: 14pt; align-items: center; border-top: 1px solid var(--ink); padding-top: 12pt; }
