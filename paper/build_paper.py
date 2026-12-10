@@ -167,9 +167,8 @@ BY_ID = {i["id"]: i for i in A}
 
 def case(pid, verdict, question):
     i = BY_ID[pid]
-    use = f"{i['active_users'] / i['target_users']:.0%} of {i['target_users']:,} people"
     val = f"€{i['value_eur_month']:,} a month, " + ("measured" if i["value_measured"] == "yes" else "only estimated")
-    rows = [("Costs", f"€{i['monthly_cost_eur']:,} a month"), ("Used by", use), ("Value", val),
+    rows = [("Costs", f"€{i['monthly_cost_eur']:,} a month"), ("Value", val),
             ("Data quality", f"{i['data_readiness']} of 5")]
     return (f'<div class="case"><p class="cname">{i["name"]}</p><p class="cdiv">{i["division"]}</p><dl>'
             + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
